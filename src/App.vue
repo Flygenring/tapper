@@ -7,8 +7,6 @@ type GameState = 'start' | 'playing' | 'finished'
 const GAME_DURATION_MS = 5000
 const STORAGE_KEY = 'tapper-high-score'
 
-// Replace or add your own local assets (e.g., '/burger.png', '/bag.png')
-// Inline SVG data URIs are included below so it works out of the box
 const CONFETTI_IMAGES = [
   'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 64 64"><text y="52" font-size="52">🍔</text></svg>',
   'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 64 64"><text y="52" font-size="52">🍕</text></svg>',
@@ -21,6 +19,9 @@ const score = ref<number>(0)
 const highScore = ref<number>(Number(localStorage.getItem(STORAGE_KEY)) || 0)
 const timeLeftMs = ref<number>(GAME_DURATION_MS)
 const isNewRecord = ref<boolean>(false)
+
+// Track active finger/pointer IDs so we can animate press depth and prevent duplicate fires
+const activePointers = ref<Set<number>>(new Set())
 
 const confettiRef = ref<InstanceType<typeof ImageConfetti> | null>(null)
 const tapButtonRef = ref<HTMLButtonElement | null>(null)
@@ -36,6 +37,7 @@ function startGame() {
   score.value = 0
   timeLeftMs.value = GAME_DURATION_MS
   isNewRecord.value = false
+  activePointers.value.clear()
   gameState.value = 'playing'
   endTime = performance.now() + GAME_DURATION_MS
 
@@ -49,19 +51,26 @@ function startGame() {
   }, 50)
 }
 
-function handleTap(event: PointerEvent) {
+function handlePointerDown(event: PointerEvent) {
   if (gameState.value !== 'playing') return
+
+  // Ignore if this exact finger/pointer ID is already down
+  if (activePointers.value.has(event.pointerId)) return
+  activePointers.value.add(event.pointerId)
+
   score.value++
 
-  // Originate from the centre of the button
-  if (tapButtonRef.value) {
-    const rect = tapButtonRef.value.getBoundingClientRect()
-    const centerX = rect.left + rect.width / 2
-    const centerY = rect.top + rect.height / 2
-    confettiRef.value?.burst(centerX, centerY)
-  } else {
+  // Spawn confetti at the exact finger contact point, falling back to button centre
+  if (event.clientX && event.clientY) {
     confettiRef.value?.burst(event.clientX, event.clientY)
+  } else if (tapButtonRef.value) {
+    const rect = tapButtonRef.value.getBoundingClientRect()
+    confettiRef.value?.burst(rect.left + rect.width / 2, rect.top + rect.height / 2)
   }
+}
+
+function handlePointerUp(event: PointerEvent) {
+  activePointers.value.delete(event.pointerId)
 }
 
 function finishGame() {
@@ -69,6 +78,7 @@ function finishGame() {
     clearInterval(timerInterval)
     timerInterval = null
   }
+  activePointers.value.clear()
   timeLeftMs.value = 0
   gameState.value = 'finished'
 
@@ -88,7 +98,7 @@ onUnmounted(() => {
 
 <template>
   <div class="app">
-    <ImageConfetti ref="confettiRef" :images="CONFETTI_IMAGES" :count="6" :size="36" />
+    <ImageConfetti ref="confettiRef" :images="CONFETTI_IMAGES" :count="5" :size="36" />
 
     <header>
       <div class="high-score">Best: {{ highScore }}</div>
@@ -109,7 +119,12 @@ onUnmounted(() => {
         <button
           ref="tapButtonRef"
           class="btn btn-tap"
-          @pointerdown.prevent="handleTap"
+          :class="{ 'is-pressed': activePointers.size > 0 }"
+          @pointerdown.prevent="handlePointerDown"
+          @pointerup="handlePointerUp"
+          @pointercancel="handlePointerUp"
+          @pointerleave="handlePointerUp"
+          @contextmenu.prevent
         >
           TAP!
         </button>
@@ -245,19 +260,27 @@ main {
 
 .btn-tap {
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   color: rgb(0, 157, 224);
   background: rgb(255, 255, 255);
   border-radius: 50%;
-  width: 200px;
-  height: 200px;
+  width: 220px;
+  height: 220px;
   font-size: 36px;
   box-shadow: rgba(0, 0, 0, 0.2) 0 8px 32px;
 }
 
+.btn-tap.is-pressed {
+  opacity: 0.92;
+  transform: scale(0.94);
+}
+
 @media (min-width: 480px) {
   .btn-tap {
-    width: 240px;
-    height: 240px;
+    width: 260px;
+    height: 260px;
   }
 }
 </style>
