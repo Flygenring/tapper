@@ -1,16 +1,29 @@
 <script setup lang="ts">
 import { ref, computed, onUnmounted } from 'vue'
+import ImageConfetti from './components/ImageConfetti.vue'
 
 type GameState = 'start' | 'playing' | 'finished'
 
 const GAME_DURATION_MS = 5000
 const STORAGE_KEY = 'tapper-high-score'
 
+// Replace or add your own local assets (e.g., '/burger.png', '/bag.png')
+// Inline SVG data URIs are included below so it works out of the box
+const CONFETTI_IMAGES = [
+  'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 64 64"><text y="52" font-size="52">🍔</text></svg>',
+  'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 64 64"><text y="52" font-size="52">🍕</text></svg>',
+  'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 64 64"><text y="52" font-size="52">🛵</text></svg>',
+  'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 64 64"><text y="52" font-size="52">🛍️</text></svg>',
+]
+
 const gameState = ref<GameState>('start')
 const score = ref<number>(0)
 const highScore = ref<number>(Number(localStorage.getItem(STORAGE_KEY)) || 0)
 const timeLeftMs = ref<number>(GAME_DURATION_MS)
 const isNewRecord = ref<boolean>(false)
+
+const confettiRef = ref<InstanceType<typeof ImageConfetti> | null>(null)
+const tapButtonRef = ref<HTMLButtonElement | null>(null)
 
 let timerInterval: number | null = null
 let endTime = 0
@@ -36,9 +49,19 @@ function startGame() {
   }, 50)
 }
 
-function handleTap() {
+function handleTap(event: PointerEvent) {
   if (gameState.value !== 'playing') return
   score.value++
+
+  // Originate from the centre of the button
+  if (tapButtonRef.value) {
+    const rect = tapButtonRef.value.getBoundingClientRect()
+    const centerX = rect.left + rect.width / 2
+    const centerY = rect.top + rect.height / 2
+    confettiRef.value?.burst(centerX, centerY)
+  } else {
+    confettiRef.value?.burst(event.clientX, event.clientY)
+  }
 }
 
 function finishGame() {
@@ -65,6 +88,8 @@ onUnmounted(() => {
 
 <template>
   <div class="app">
+    <ImageConfetti ref="confettiRef" :images="CONFETTI_IMAGES" :count="6" :size="36" />
+
     <header>
       <div class="high-score">Best: {{ highScore }}</div>
     </header>
@@ -81,7 +106,11 @@ onUnmounted(() => {
       <div v-else-if="gameState === 'playing'" class="screen">
         <div class="timer">{{ formattedTime }}</div>
         <div class="current-count">{{ score }}</div>
-        <button class="btn btn-tap" @pointerdown.prevent="handleTap">
+        <button
+          ref="tapButtonRef"
+          class="btn btn-tap"
+          @pointerdown.prevent="handleTap"
+        >
           TAP!
         </button>
       </div>
@@ -182,7 +211,7 @@ main {
 .badge {
   color: rgb(0, 157, 224);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 1px;
   background: rgb(255, 255, 255);
   border-radius: 999px;
   padding: 6px 16px;
@@ -197,6 +226,8 @@ main {
   border-radius: 16px;
   font-weight: 700;
   transition: transform 80ms, opacity 80ms;
+  position: relative;
+  z-index: 10;
 }
 
 .btn:active {
@@ -230,3 +261,4 @@ main {
   }
 }
 </style>
+
