@@ -10,10 +10,15 @@ export interface GameSettings {
 	particleCap: boolean        // Cap active canvas particles at 200 for 60fps
 	countdownPhase: boolean     // 3-2-1-GO! countdown before round starts
 	tpsBreakdown: boolean       // Peak TPS & rhythm sparkline on results
-	antiCheat: boolean          // Flag >35 TPS auto-clicker speeds
+	antiCheat: boolean          // Flag suspected auto-clickers
 }
 
 export interface ScoreRank {
 	title: string
 	perk: string
+}
+
+export interface ChallengeTarget {
+	name: string
+	score: number
 }
