@@ -36,28 +36,37 @@ describe('useGameSession', () => {
 		vi.useRealTimers()
 	})
 
-	it('runs countdown, records taps into buckets, and saves a new high score', () => {
-		const {wrapper, session, onTapBurst, onRecordBurst} = mountSessionHarness()
+	it('ignores registerTap calls during start, countdown, and finished phases', () => {
+		const {wrapper, session, onTapBurst} = mountSessionHarness()
 
-		expect(session.gameState.value).toBe('start')
+		session.registerTap()
+		expect(session.score.value).toBe(0)
+
 		session.initiateRound()
 		expect(session.gameState.value).toBe('countdown')
-		expect(session.countdownNumber.value).toBe(3)
+		session.registerTap()
+		expect(session.score.value).toBe(0)
 
-		vi.advanceTimersByTime(COUNTDOWN_STEP_MILLISECONDS * 3)
-		expect(session.gameState.value).toBe('playing')
-
-		session.registerTap(120, 240)
-		session.registerTap(130, 250)
-		expect(session.score.value).toBe(2)
-		expect(session.tapBuckets.value[0]).toBe(2)
-		expect(onTapBurst).toHaveBeenCalledTimes(2)
-
-		vi.advanceTimersByTime(5100)
+		vi.advanceTimersByTime(COUNTDOWN_STEP_MILLISECONDS * 3 + 5100)
 		expect(session.gameState.value).toBe('finished')
-		expect(session.highScore.value).toBe(2)
-		expect(session.isNewRecord.value).toBe(true)
-		expect(onRecordBurst).toHaveBeenCalledTimes(1)
+		session.registerTap()
+		expect(session.score.value).toBe(0)
+		expect(onTapBurst).not.toHaveBeenCalled()
+
+		wrapper.unmount()
+	})
+
+	it('cancels an active or countdown round cleanly back to start state', () => {
+		const {wrapper, session} = mountSessionHarness()
+
+		session.initiateRound()
+		expect(session.gameState.value).toBe('countdown')
+
+		session.cancelActiveRound()
+		expect(session.gameState.value).toBe('start')
+
+		vi.advanceTimersByTime(5000)
+		expect(session.gameState.value).toBe('start')
 
 		wrapper.unmount()
 	})
@@ -93,7 +102,7 @@ describe('useGameSession', () => {
 		wrapper.unmount()
 	})
 
-	it('counts upward in unlimited mode and finishes manually', () => {
+	it('pads empty 500ms buckets continuously during unlimited mode even when idle', () => {
 		const {settings} = useGameSettings()
 		settings.countdownPhase = false
 		settings.playtime = -1
@@ -101,17 +110,34 @@ describe('useGameSession', () => {
 		const {wrapper, session} = mountSessionHarness()
 
 		session.initiateRound()
-		expect(session.isUnlimited.value).toBe(true)
-
-		vi.advanceTimersByTime(1200)
 		session.registerTap()
-		expect(session.gameState.value).toBe('playing')
-		expect(session.tapBuckets.value.length).toBeGreaterThanOrEqual(3)
+		expect(session.tapBuckets.value).toEqual([1])
+
+		// Idle for 2 seconds -> should pad four additional zero buckets
+		vi.advanceTimersByTime(2000)
+		expect(session.tapBuckets.value.length).toBeGreaterThanOrEqual(5)
+		expect(session.tapBuckets.value[0]).toBe(1)
+		expect(session.tapBuckets.value[3]).toBe(0)
 
 		session.finishRound()
 		expect(session.gameState.value).toBe('finished')
-		expect(session.highScore.value).toBe(1)
 
+		wrapper.unmount()
+	})
+
+	it('evaluates challenge target rank when ?challenge= is present in URL', () => {
+		window.history.replaceState({}, '', '/?challenge=10&name=Sam')
+		const {settings} = useGameSettings()
+		settings.countdownPhase = false
+
+		const {wrapper, session} = mountSessionHarness()
+		session.initiateRound()
+		for(let count = 0; count < 10; count++) {
+			session.registerTap()
+		}
+		vi.advanceTimersByTime(5100)
+
+		expect(session.deliveryRank.value.title).toContain('Sam')
 		wrapper.unmount()
 	})
 

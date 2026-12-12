@@ -62,9 +62,10 @@ describe('SoundEngine', () => {
 		vi.unstubAllGlobals()
 	})
 
-	it('reuses a single running AudioContext across taps and fanfares', () => {
+	it('reuses a single running AudioContext across multiple sound effects', () => {
 		const engine = new SoundEngine()
 		engine.playTapPop(1)
+		engine.playCountdownBeep(false)
 		engine.playCountdownBeep(true)
 		engine.playRecordFanfare()
 
@@ -80,7 +81,7 @@ describe('SoundEngine', () => {
 		expect(resumeSpy).toHaveBeenCalledTimes(1)
 	})
 
-	it('rebuilds the AudioContext if iOS marks it interrupted during screen lock', () => {
+	it('closes and rebuilds the AudioContext after iOS screen-lock interruption', () => {
 		const engine = new SoundEngine()
 		engine.playTapPop(1)
 		expect(constructorCount).toBe(1)
@@ -93,5 +94,12 @@ describe('SoundEngine', () => {
 
 		expect(closeSpy).toHaveBeenCalledTimes(1)
 		expect(constructorCount).toBe(2)
+	})
+
+	it('does not throw when AudioContext is completely unsupported in the browser', () => {
+		vi.stubGlobal('AudioContext', undefined)
+		const engine = new SoundEngine()
+		expect(() => engine.playTapPop(1)).not.toThrow()
+		expect(() => engine.playRecordFanfare()).not.toThrow()
 	})
 })

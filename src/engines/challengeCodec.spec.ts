@@ -6,34 +6,30 @@ describe('challengeCodec', () => {
 		window.history.replaceState({}, '', '/')
 	})
 
-	it('parses a valid challenge score and player name from the URL', () => {
-		window.history.replaceState({}, '', '/?challenge=92&name=Alex')
+	it('parses a valid challenge score and trims the challenger name', () => {
+		window.history.replaceState({}, '', '/?challenge=92&name=%20Alex%20')
 		expect(parseChallengeFromLocation()).toEqual({
 			score: 92,
 			name: 'Alex',
 		})
 	})
 
-	it('defaults the challenger name when omitted or blank and floors decimals', () => {
-		window.history.replaceState({}, '', '/?challenge=75.9&name=%20%20')
+	it('defaults the challenger name when omitted or whitespace-only and floors decimals', () => {
+		window.history.replaceState({}, '', '/?challenge=75.95&name=%20%20')
 		expect(parseChallengeFromLocation()).toEqual({
 			score: 75,
 			name: 'A friend',
 		})
 	})
 
-	it('returns null for zero, negative, or non-numeric challenge scores', () => {
-		window.history.replaceState({}, '', '/?challenge=0')
-		expect(parseChallengeFromLocation()).toBeNull()
-
-		window.history.replaceState({}, '', '/?challenge=-15')
-		expect(parseChallengeFromLocation()).toBeNull()
-
-		window.history.replaceState({}, '', '/?challenge=invalid')
-		expect(parseChallengeFromLocation()).toBeNull()
+	it('rejects zero, negative, infinite, or non-numeric challenge scores', () => {
+		for(const invalidQuery of ['?challenge=0', '?challenge=-12', '?challenge=Infinity', '?challenge=abc']) {
+			window.history.replaceState({}, '', `/${invalidQuery}`)
+			expect(parseChallengeFromLocation()).toBeNull()
+		}
 	})
 
-	it('builds a shareable challenge URL omitting the default preset', () => {
+	it('builds a shareable URL omitting the preset query parameter for the default preset', () => {
 		const url = new URL(buildChallengeUrl(88, 'bolt'))
 		expect(url.searchParams.get('challenge')).toBe('88')
 		expect(url.searchParams.get('name')).toBe('Player')

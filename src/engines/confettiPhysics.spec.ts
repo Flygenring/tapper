@@ -18,39 +18,42 @@ function createMockContext(): CanvasRenderingContext2D {
 describe('confettiPhysics', () => {
 	const mockImage = {} as HTMLImageElement
 
-	it('does nothing when no images are loaded', () => {
+	it('does not spawn particles when loadedImages is empty', () => {
 		const particles: ConfettiParticle[] = []
 		spawnBurstParticles(particles, [], 100, 100, 10, DEFAULT_CONFETTI_CONFIGURATION)
 		spawnCelebrationFountain(particles, [], 800, 600, DEFAULT_CONFETTI_CONFIGURATION)
 		expect(particles).toHaveLength(0)
 	})
 
-	it('spawns the requested burst count and enforces the maximum particle cap', () => {
-		const particles: ConfettiParticle[] = []
-		const configuration = {...DEFAULT_CONFETTI_CONFIGURATION, maxParticles: 8}
+	it('enforces maxParticles when positive and allows unlimited particles when zero', () => {
+		const cappedParticles: ConfettiParticle[] = []
+		const cappedConfig = {...DEFAULT_CONFETTI_CONFIGURATION, maxParticles: 6}
 
-		spawnBurstParticles(particles, [mockImage], 150, 200, 5, configuration)
-		expect(particles).toHaveLength(5)
+		spawnBurstParticles(cappedParticles, [mockImage], 100, 100, 10, cappedConfig)
+		expect(cappedParticles).toHaveLength(6)
 
-		spawnBurstParticles(particles, [mockImage], 150, 200, 6, configuration)
-		expect(particles).toHaveLength(8)
+		const uncappedParticles: ConfettiParticle[] = []
+		const uncappedConfig = {...DEFAULT_CONFETTI_CONFIGURATION, maxParticles: 0}
+
+		spawnBurstParticles(uncappedParticles, [mockImage], 100, 100, 250, uncappedConfig)
+		expect(uncappedParticles).toHaveLength(250)
 	})
 
-	it('spawns celebration fountain emitters near both bottom corners', () => {
+	it('spawns celebration fountain particles from both bottom corners aiming upward', () => {
 		const particles: ConfettiParticle[] = []
-		const configuration = {...DEFAULT_CONFETTI_CONFIGURATION, celebrationFountainCount: 10}
+		const configuration = {...DEFAULT_CONFETTI_CONFIGURATION, celebrationFountainCount: 11}
 
 		spawnCelebrationFountain(particles, [mockImage], 1000, 800, configuration)
-		expect(particles).toHaveLength(10)
+		expect(particles).toHaveLength(11)
 
-		const leftParticles = particles.filter((particle) => particle.x < 500)
-		const rightParticles = particles.filter((particle) => particle.x > 500)
-		expect(leftParticles).toHaveLength(5)
-		expect(rightParticles).toHaveLength(5)
+		const leftSide = particles.filter((particle) => particle.x < 500)
+		const rightSide = particles.filter((particle) => particle.x > 500)
+		expect(leftSide).toHaveLength(6)
+		expect(rightSide).toHaveLength(5)
 		expect(particles.every((particle) => particle.velocityY < 0)).toBe(true)
 	})
 
-	it('removes particles once opacity reaches zero or they fall below the viewport', () => {
+	it('removes particles when opacity hits zero or when they fall below the viewport', () => {
 		const context = createMockContext()
 		const particles: ConfettiParticle[] = [
 			{
@@ -87,9 +90,9 @@ describe('confettiPhysics', () => {
 		expect(particles).toHaveLength(0)
 	})
 
-	it('clamps huge frame deltas so background tabs do not teleport particles', () => {
+	it('clamps large frame deltas so background tabs never teleport particles', () => {
 		const context = createMockContext()
-		const createParticle = (): ConfettiParticle => ({
+		const buildParticle = (): ConfettiParticle => ({
 			x: 200,
 			y: 200,
 			velocityX: 4,
@@ -104,20 +107,13 @@ describe('confettiPhysics', () => {
 			image: mockImage,
 		})
 
-		const clampedList = [createParticle()]
-		const fiftyMillisecondList = [createParticle()]
+		const tabSwitchList = [buildParticle()]
+		const maxStepList = [buildParticle()]
 
-		stepAndRenderParticles(context, clampedList, 800, 800, 5000, DEFAULT_CONFETTI_CONFIGURATION)
-		stepAndRenderParticles(
-			context,
-			fiftyMillisecondList,
-			800,
-			800,
-			50,
-			DEFAULT_CONFETTI_CONFIGURATION
-		)
+		stepAndRenderParticles(context, tabSwitchList, 800, 800, 10000, DEFAULT_CONFETTI_CONFIGURATION)
+		stepAndRenderParticles(context, maxStepList, 800, 800, 50, DEFAULT_CONFETTI_CONFIGURATION)
 
-		expect(clampedList[0].y).toBeCloseTo(fiftyMillisecondList[0].y, 5)
-		expect(clampedList[0].opacity).toBeCloseTo(fiftyMillisecondList[0].opacity, 5)
+		expect(tabSwitchList[0].y).toBeCloseTo(maxStepList[0].y, 5)
+		expect(tabSwitchList[0].opacity).toBeCloseTo(maxStepList[0].opacity, 5)
 	})
 })
