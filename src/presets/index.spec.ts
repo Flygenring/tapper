@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {DEFAULT_PRESET_ID, PRESETS, resolvePreset} from '../../src/presets'
+import {DEFAULT_PRESET_ID, PRESETS, resolvePreset} from './index'
 
 describe('presets registry', () => {
 	it('returns the default preset when no parameter or null is supplied', () => {

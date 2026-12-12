@@ -1,5 +1,5 @@
 import {beforeEach, describe, expect, it} from 'vitest'
-import {buildChallengeUrl, parseChallengeFromLocation} from '../../src/engines/challengeCodec'
+import {buildChallengeUrl, parseChallengeFromLocation} from './challengeCodec'
 
 describe('challengeCodec', () => {
 	beforeEach(() => {

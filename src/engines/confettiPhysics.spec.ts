@@ -1,11 +1,7 @@
 import {describe, expect, it, vi} from 'vitest'
-import {DEFAULT_CONFETTI_CONFIGURATION} from '../../src/constants/physics'
-import {
-	spawnBurstParticles,
-	spawnCelebrationFountain,
-	stepAndRenderParticles,
-} from '../../src/engines/confettiPhysics'
-import type {ConfettiParticle} from '../../src/types/physics'
+import {DEFAULT_CONFETTI_CONFIGURATION} from '../constants/physics'
+import {spawnBurstParticles, spawnCelebrationFountain, stepAndRenderParticles} from './confettiPhysics'
+import type {ConfettiParticle} from '../types/physics'
 
 function createMockContext(): CanvasRenderingContext2D {
 	return {

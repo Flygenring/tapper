@@ -1,5 +1,5 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {SoundEngine} from '../../src/engines/soundEngine'
+import {SoundEngine} from './soundEngine'
 
 describe('SoundEngine', () => {
 	let mockState = 'running'
