@@ -11,6 +11,7 @@ export interface GameSettings {
 	countdownPhase: boolean     // 3-2-1-GO! countdown before round starts
 	tpsBreakdown: boolean       // Peak TPS & rhythm sparkline on results
 	antiCheat: boolean          // Flag suspected auto-clickers
+	challengeShare: boolean     // Show the challenge link
 }
 
 export interface ScoreRank {

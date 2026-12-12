@@ -67,6 +67,7 @@ export function createBastiPreset(images: string[]): GamePreset {
 			countdownPhase: true,
 			tpsBreakdown: false,
 			antiCheat: false,
+			challengeShare: false,
 		},
 	}
 }

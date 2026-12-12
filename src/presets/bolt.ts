@@ -67,6 +67,7 @@ export function createBoltPreset(images: string[]): GamePreset {
 			countdownPhase: true,
 			tpsBreakdown: true,
 			antiCheat: true,
+			challengeShare: true,
 		},
 	}
 }

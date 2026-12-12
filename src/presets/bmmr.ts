@@ -73,6 +73,7 @@ export function createBmmrPreset(images: string[]): GamePreset {
 			countdownPhase: true,
 			tpsBreakdown: true,
 			antiCheat: true,
+			challengeShare: true,
 		},
 	}
 }
