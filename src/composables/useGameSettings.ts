@@ -1,25 +1,24 @@
 import {reactive, ref, watch} from 'vue'
+import {SETTINGS_STORAGE_KEY} from '../constants/game'
+import {resolvePreset} from '../presets'
 import type {GameSettings} from '../types/game'
-import {type GamePreset, resolvePreset} from '../presets'
+import type {GamePreset} from '../types/preset'
 
-const SETTINGS_STORAGE_KEY = 'tapper-settings'
-
-const urlPresetParam =
+const urlPresetParameter =
 	typeof window !== 'undefined'
 		? new URLSearchParams(window.location.search).get('preset')
 		: null
 
-const activePreset = ref<GamePreset>(resolvePreset((urlPresetParam)))
+const activePreset = ref<GamePreset>(resolvePreset(urlPresetParameter))
 
 function loadSettings(preset: GamePreset): GameSettings {
 	try {
-		// Explicit ?preset= URL parameter overrides saved localStorage settings
-		if(urlPresetParam) {
+		if(urlPresetParameter) {
 			return {...preset.settings}
 		}
-		const raw = localStorage.getItem(SETTINGS_STORAGE_KEY)
-		if(!raw) return {...preset.settings}
-		return {...preset.settings, ...JSON.parse(raw)}
+		const rawSettings = localStorage.getItem(SETTINGS_STORAGE_KEY)
+		if(!rawSettings) return {...preset.settings}
+		return {...preset.settings, ...JSON.parse(rawSettings)}
 	} catch {
 		return {...preset.settings}
 	}
@@ -29,8 +28,8 @@ const settings = reactive<GameSettings>(loadSettings(activePreset.value))
 
 watch(
 	settings,
-	(val) => {
-		localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(val))
+	(updatedSettings) => {
+		localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(updatedSettings))
 	},
 	{deep: true}
 )
