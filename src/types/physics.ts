@@ -7,6 +7,7 @@ export interface ConfettiConfiguration {
 	gravity: number
 	drag: number
 	fadeRate: number
+	celebrationFountainCount: number
 }
 
 export interface ConfettiParticle {
@@ -16,6 +17,8 @@ export interface ConfettiParticle {
 	velocityY: number
 	rotation: number
 	rotationSpeed: number
+	swayPhase: number
+	swaySpeed: number
 	scale: number
 	opacity: number
 	fadeRate: number

@@ -10,7 +10,7 @@ import StartView from './components/views/StartView.vue'
 import {useGameSession} from './composables/useGameSession'
 import {useGameSettings} from './composables/useGameSettings'
 import {COPY_FEEDBACK_MILLISECONDS} from './constants/game'
-import {DEFAULT_CONFETTI_CONFIGURATION, RECORD_BURST_PARTICLE_COUNT} from './constants/physics'
+import {DEFAULT_CONFETTI_CONFIGURATION} from './constants/physics'
 import {buildChallengeUrl} from './engines/challengeCodec'
 
 const {activePreset, settings} = useGameSettings()
@@ -34,9 +34,7 @@ const session = useGameSession({
 		}
 	},
 	onRecordBurst() {
-		const width = window.visualViewport?.width ?? window.innerWidth
-		const height = window.visualViewport?.height ?? window.innerHeight
-		confettiRef.value?.burst(width / 2, height * 0.4, RECORD_BURST_PARTICLE_COUNT)
+		confettiRef.value?.celebrate()
 	},
 })
 

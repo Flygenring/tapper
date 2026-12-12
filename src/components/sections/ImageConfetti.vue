@@ -4,6 +4,7 @@ import {DEFAULT_CONFETTI_CONFIGURATION} from '../../constants/physics'
 import {
 	preloadImageSources,
 	spawnBurstParticles,
+	spawnCelebrationFountain,
 	stepAndRenderParticles,
 } from '../../engines/confettiPhysics'
 import type {ConfettiConfiguration, ConfettiParticle} from '../../types/physics'
@@ -19,6 +20,7 @@ const canvasRef = ref<HTMLCanvasElement | null>(null)
 const particles: ConfettiParticle[] = []
 let loadedImages: HTMLImageElement[] = []
 let animationFrameId: number | null = null
+let lastFrameTimestamp: number | null = null
 
 const configuration = computed<ConfettiConfiguration>(() => ({
 	...DEFAULT_CONFETTI_CONFIGURATION,
@@ -50,20 +52,24 @@ function resizeCanvas() {
 	}
 }
 
-function animationLoop() {
+function animationLoop(timestamp: number) {
 	const canvas = canvasRef.value
 	const context = canvas?.getContext('2d')
 	if(!canvas || !context) return
 
+	const deltaMilliseconds = lastFrameTimestamp === null ? 1000 / 60 : timestamp - lastFrameTimestamp
+	lastFrameTimestamp = timestamp
+
 	const viewportWidth = window.visualViewport?.width ?? window.innerWidth
 	const viewportHeight = window.visualViewport?.height ?? window.innerHeight
 
-	stepAndRenderParticles(context, particles, viewportWidth, viewportHeight, configuration.value)
+	stepAndRenderParticles(context, particles, viewportWidth, viewportHeight, deltaMilliseconds, configuration.value)
 
 	if(particles.length > 0) {
 		animationFrameId = requestAnimationFrame(animationLoop)
 	} else {
 		animationFrameId = null
+		lastFrameTimestamp = null
 	}
 }
 
@@ -72,6 +78,24 @@ function burst(originX: number, originY: number, customCount?: number) {
 	spawnBurstParticles(particles, loadedImages, originX, originY, count, configuration.value)
 
 	if(animationFrameId === null && particles.length > 0) {
+		lastFrameTimestamp = null
+		animationFrameId = requestAnimationFrame(animationLoop)
+	}
+}
+function celebrate() {
+	const viewportWidth = window.visualViewport?.width ?? window.innerWidth
+	const viewportHeight = window.visualViewport?.height ?? window.innerHeight
+
+	spawnCelebrationFountain(
+		particles,
+		loadedImages,
+		viewportWidth,
+		viewportHeight,
+		configuration.value
+	)
+
+	if(animationFrameId === null && particles.length > 0) {
+		lastFrameTimestamp = null
 		animationFrameId = requestAnimationFrame(animationLoop)
 	}
 }
@@ -97,10 +121,11 @@ onUnmounted(() => {
 	window.visualViewport?.removeEventListener('scroll', resizeCanvas)
 	if(animationFrameId !== null) {
 		cancelAnimationFrame(animationFrameId)
+		lastFrameTimestamp = null
 	}
 })
 
-defineExpose({burst})
+defineExpose({burst, celebrate})
 </script>
 
 <template>

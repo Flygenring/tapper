@@ -1,5 +1,8 @@
 import type {ConfettiConfiguration, ConfettiParticle} from '../types/physics'
 
+const TARGET_FRAME_MILLISECONDS = 1000 / 60
+const MAXIMUM_DELTA_MILLISECONDS = 50
+
 export function preloadImageSources(sources: string[]): Promise<HTMLImageElement[]> {
 	const loaders = sources.map(
 		(source) =>
@@ -41,6 +44,8 @@ export function spawnBurstParticles(
 			velocityY: Math.sin(angle) * speed - configuration.upwardLift,
 			rotation: Math.random() * Math.PI * 2,
 			rotationSpeed: (Math.random() - 0.5) * 0.1,
+			swayPhase: Math.random() * Math.PI * 2,
+			swaySpeed: 0.04 + Math.random() * 0.04,
 			scale: 0.85 + Math.random() * 0.45,
 			opacity: 1,
 			fadeRate: configuration.fadeRate * (0.75 + Math.random() * 0.5),
@@ -54,19 +59,27 @@ export function stepAndRenderParticles(
 	particles: ConfettiParticle[],
 	viewportWidth: number,
 	viewportHeight: number,
+	deltaMilliseconds: number,
 	configuration: ConfettiConfiguration
 ): void {
 	context.clearRect(0, 0, viewportWidth, viewportHeight)
 
+	const clampedDelta = Math.min(deltaMilliseconds, MAXIMUM_DELTA_MILLISECONDS)
+	const timeScale = clampedDelta / TARGET_FRAME_MILLISECONDS
+	const frameDrag = Math.pow(configuration.drag, timeScale)
+
 	for(let index = particles.length - 1; index >= 0; index--) {
 		const particle = particles[index]
 
-		particle.velocityX *= configuration.drag
-		particle.velocityY = particle.velocityY * configuration.drag + configuration.gravity
-		particle.x += particle.velocityX
-		particle.y += particle.velocityY
-		particle.rotation += particle.rotationSpeed
-		particle.opacity -= particle.fadeRate
+		particle.velocityX *= frameDrag
+		particle.velocityY = particle.velocityY * frameDrag + configuration.gravity * timeScale
+		particle.swayPhase += particle.swaySpeed * timeScale
+
+		const horizontalFlutter = Math.sin(particle.swayPhase) * 0.6 * timeScale
+		particle.x += particle.velocityX * timeScale + horizontalFlutter
+		particle.y += particle.velocityY * timeScale
+		particle.rotation += particle.rotationSpeed * timeScale
+		particle.opacity -= particle.fadeRate * timeScale
 
 		if(particle.opacity <= 0 || particle.y > viewportHeight + configuration.size) {
 			particles.splice(index, 1)
@@ -81,5 +94,59 @@ export function stepAndRenderParticles(
 		const drawSize = configuration.size * particle.scale
 		context.drawImage(particle.image, -drawSize / 2, -drawSize / 2, drawSize, drawSize)
 		context.restore()
+	}
+}
+
+export function spawnCelebrationFountain(
+	particles: ConfettiParticle[],
+	loadedImages: HTMLImageElement[],
+	viewportWidth: number,
+	viewportHeight: number,
+	configuration: ConfettiConfiguration
+): void {
+	if(loadedImages.length === 0) return
+
+	const totalParticles = configuration.celebrationFountainCount
+	const halfCount = Math.ceil(totalParticles / 2)
+
+	const emitters = [
+		{
+			originX: viewportWidth * 0.08,
+			originY: viewportHeight + configuration.size * 0.25,
+			baseAngle: -Math.PI * 0.32,
+			count: halfCount,
+		},
+		{
+			originX: viewportWidth * 0.92,
+			originY: viewportHeight + configuration.size * 0.25,
+			baseAngle: -Math.PI * 0.68,
+			count: totalParticles - halfCount,
+		},
+	]
+
+	for(const emitter of emitters) {
+		for(let index = 0; index < emitter.count; index++) {
+			if(configuration.maxParticles > 0 && particles.length >= configuration.maxParticles) {
+				particles.shift()
+			}
+
+			const angle = emitter.baseAngle + (Math.random() - 0.5) * 0.45
+			const speed = configuration.launchSpeed * (1.35 + Math.random() * 0.75)
+
+			particles.push({
+				x: emitter.originX,
+				y: emitter.originY,
+				velocityX: Math.cos(angle) * speed,
+				velocityY: Math.sin(angle) * speed - configuration.upwardLift * 1.6,
+				rotation: Math.random() * Math.PI * 2,
+				rotationSpeed: (Math.random() - 0.5) * 0.14,
+				swayPhase: Math.random() * Math.PI * 2,
+				swaySpeed: 0.04 + Math.random() * 0.04,
+				scale: 0.9 + Math.random() * 0.5,
+				opacity: 1,
+				fadeRate: configuration.fadeRate * (0.65 + Math.random() * 0.35),
+				image: loadedImages[Math.floor(Math.random() * loadedImages.length)],
+			})
+		}
 	}
 }
