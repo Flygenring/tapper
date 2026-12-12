@@ -1,13 +1,11 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
 
-interface Props {
+const props = defineProps<{
 	buckets: number[]
 	playtime: number
 	totalScore: number
-}
-
-const props = defineProps<Props>()
+}>()
 
 const normalizedBuckets = computed(() => {
 	if(props.buckets.length === 0) return [0, 0]
