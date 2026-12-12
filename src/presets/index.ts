@@ -24,7 +24,7 @@ export const PRESETS: Record<string, GamePreset> = {
 }
 
 export function resolvePreset(presetParameter?: string | null): GamePreset {
-	if(presetParameter && presetParameter in PRESETS) {
+	if(presetParameter && Object.prototype.hasOwnProperty.call(PRESETS, presetParameter)) {
 		return PRESETS[presetParameter]
 	}
 	return PRESETS[DEFAULT_PRESET_ID]

@@ -6,6 +6,8 @@ export default mergeConfig(
 	defineConfig({
 		test: {
 			environment: 'happy-dom',
+			pool: 'threads',
+			isolate: false,
 		},
 	})
 )

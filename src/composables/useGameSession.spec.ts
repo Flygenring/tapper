@@ -113,8 +113,8 @@ describe('useGameSession', () => {
 		session.registerTap()
 		expect(session.tapBuckets.value).toEqual([1])
 
-		// Idle for 2 seconds -> should pad four additional zero buckets
-		vi.advanceTimersByTime(2000)
+		// Idle for just over 2 seconds -> crosses the 2000ms tick boundary (buckets 0..4)
+		vi.advanceTimersByTime(2010)
 		expect(session.tapBuckets.value.length).toBeGreaterThanOrEqual(5)
 		expect(session.tapBuckets.value[0]).toBe(1)
 		expect(session.tapBuckets.value[3]).toBe(0)
