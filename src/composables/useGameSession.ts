@@ -133,12 +133,18 @@ export function useGameSession(callbacks: SessionCallbacks) {
 		gameState.value = 'playing'
 		roundStartTime = performance.now()
 		roundEndTime = roundStartTime + gameDurationMilliseconds.value
-
 		timerIntervalId = window.setInterval(() => {
 			const now = performance.now()
 			elapsedTimeMilliseconds.value = now - roundStartTime
 
-			if(!isUnlimited.value) {
+			if(isUnlimited.value) {
+				const currentBucketIndex = Math.floor(
+					elapsedTimeMilliseconds.value / SPARKLINE_BUCKET_MILLISECONDS
+				)
+				while(tapBuckets.value.length <= currentBucketIndex) {
+					tapBuckets.value.push(0)
+				}
+			} else {
 				const remaining = roundEndTime - now
 				if(remaining <= 0) {
 					finishRound()

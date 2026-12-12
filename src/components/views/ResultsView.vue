@@ -37,13 +37,14 @@ defineProps<{
 	</div>
 </template>
 
+<!--suppress CssUnresolvedCustomProperty -->
 <style scoped>
 .screen {
 	flex-direction: column;
 	align-items: center;
 	gap: 18px;
 	width: 100%;
-	max-width: 360px;
+	max-width: 440px;
 	display: flex;
 }
 

@@ -108,14 +108,12 @@ async function handleCopyChallengeLink() {
 			:preset-confetti="activePreset.confetti"
 		/>
 
-		<SettingsModal :is-open="isSettingsOpen" @close="isSettingsOpen = false" />
+		<SettingsModal :is-open="isSettingsOpen" @close="isSettingsOpen = false"/>
 
 		<AppHeader
 			:high-score="session.highScore.value"
-			:share-label="
-				linkCopied ? activePreset.texts.shareCopiedButton : activePreset.texts.shareButton
-			"
-			:show-share-button="session.gameState.value === 'finished'"
+			:share-label="linkCopied ? activePreset.texts.shareCopiedButton : activePreset.texts.shareButton"
+			:show-share-button="settings.challengeShare && session.gameState.value === 'finished'"
 			@open-settings="isSettingsOpen = true"
 			@share="handleCopyChallengeLink"
 		/>
@@ -147,10 +145,13 @@ async function handleCopyChallengeLink() {
 				:formatted-time="session.formattedTime.value"
 				:is-unlimited="session.isUnlimited.value"
 				:progress="session.timerProgress.value"
+				:round-duration-seconds="session.actualRoundSeconds.value"
 				:score="session.score.value"
 				:screen-wide-tap="settings.screenWideTap"
 				:show-progress-ring="settings.progressRing"
+				:show-tps-breakdown="settings.tpsBreakdown"
 				:tap-button-label="activePreset.texts.tapButton"
+				:tap-buckets="session.tapBuckets.value"
 				@button-pointer-down="handleButtonPointerDown"
 				@finish-round="handleFinishRound"
 				@pointer-up="handlePointerUp"

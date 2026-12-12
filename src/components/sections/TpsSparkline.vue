@@ -1,16 +1,28 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
+import {SPARKLINE_BUCKET_MILLISECONDS} from '../../constants/physics'
+
+const LIVE_WINDOW_SECONDS = 30
+const LIVE_MAX_BUCKETS = Math.round((LIVE_WINDOW_SECONDS * 1000) / SPARKLINE_BUCKET_MILLISECONDS)
 
 const props = defineProps<{
 	buckets: number[]
 	playtime: number
 	totalScore: number
+	isLive?: boolean
 }>()
 
-const normalizedBuckets = computed(() => {
-	if(props.buckets.length === 0) return [0, 0]
-	if(props.buckets.length === 1) return [props.buckets[0], props.buckets[0]]
+const visibleBuckets = computed(() => {
+	if(props.isLive && props.buckets.length > LIVE_MAX_BUCKETS) {
+		return props.buckets.slice(-LIVE_MAX_BUCKETS)
+	}
 	return props.buckets
+})
+
+const normalizedBuckets = computed(() => {
+	if(visibleBuckets.value.length === 0) return [0, 0]
+	if(visibleBuckets.value.length === 1) return [visibleBuckets.value[0], visibleBuckets.value[0]]
+	return visibleBuckets.value
 })
 
 const averageTapsPerSecond = computed(() => {
@@ -23,14 +35,27 @@ const peakTapsPerSecond = computed(() => {
 	return (maxHalfSecond * 2).toFixed(1)
 })
 
-const midTimeLabel = computed(() => `${(props.playtime / 2).toFixed(1)}s`)
+const startTimeLabel = computed(() => {
+	if(props.isLive && props.playtime > LIVE_WINDOW_SECONDS) {
+		return `${(props.playtime - LIVE_WINDOW_SECONDS).toFixed(1)}s`
+	}
+	return '0.0s'
+})
+
+const midTimeLabel = computed(() => {
+	if(props.isLive && props.playtime > LIVE_WINDOW_SECONDS) {
+		return `${(props.playtime - LIVE_WINDOW_SECONDS / 2).toFixed(1)}s`
+	}
+	return `${(props.playtime / 2).toFixed(1)}s`
+})
+
 const endTimeLabel = computed(() => `${props.playtime.toFixed(1)}s`)
 
 const polylinePoints = computed(() => {
 	const series = normalizedBuckets.value
 	const maxValue = Math.max(...series, 1)
-	const width = 220
-	const height = 44
+	const width = 340
+	const height = 52
 	const paddingX = 6
 	const paddingY = 6
 
@@ -62,7 +87,7 @@ const polylinePoints = computed(() => {
 			<svg
 				:aria-label="`Tapping speed rhythm over ${endTimeLabel}`"
 				class="sparkline-svg"
-				viewBox="0 0 220 44"
+				viewBox="0 0 340 52"
 			>
 				<polyline
 					:points="polylinePoints"
@@ -74,7 +99,7 @@ const polylinePoints = computed(() => {
 				/>
 			</svg>
 			<div class="sparkline-axis">
-				<span>0.0s</span>
+				<span>{{ startTimeLabel }}</span>
 				<span>{{ midTimeLabel }}</span>
 				<span>{{ endTimeLabel }}</span>
 			</div>
@@ -137,7 +162,7 @@ const polylinePoints = computed(() => {
 
 .sparkline-svg {
 	width: 100%;
-	height: 44px;
+	height: 52px;
 	overflow: visible;
 }
 

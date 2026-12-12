@@ -2,6 +2,7 @@
 import {ref} from 'vue'
 import ProgressRing from '../primitives/ProgressRing.vue'
 import TapCircleButton from '../primitives/TapCircleButton.vue'
+import TpsSparkline from '../sections/TpsSparkline.vue'
 
 defineProps<{
 	formattedTime: string
@@ -9,10 +10,13 @@ defineProps<{
 	progress: number
 	isUnlimited: boolean
 	showProgressRing: boolean
+	showTpsBreakdown: boolean
 	screenWideTap: boolean
 	tapButtonLabel: string
 	finishRoundLabel: string
 	activePointerCount: number
+	tapBuckets: number[]
+	roundDurationSeconds: number
 }>()
 
 const emit = defineEmits<{
@@ -43,7 +47,7 @@ defineExpose({
 		<div class="current-count">{{ score }}</div>
 
 		<div class="tap-button-wrapper">
-			<ProgressRing v-if="showProgressRing && !isUnlimited" :progress="progress"/>
+			<ProgressRing v-if="showProgressRing && !isUnlimited" :progress="progress" />
 
 			<TapCircleButton
 				ref="tapCircleRef"
@@ -53,6 +57,14 @@ defineExpose({
 				@pointer-up="emit('pointerUp', $event)"
 			/>
 		</div>
+
+		<TpsSparkline
+			v-if="isUnlimited && showTpsBreakdown"
+			:buckets="tapBuckets"
+			:is-live="true"
+			:playtime="roundDurationSeconds"
+			:total-score="score"
+		/>
 
 		<button
 			v-if="isUnlimited"
@@ -74,9 +86,9 @@ defineExpose({
 .screen {
 	flex-direction: column;
 	align-items: center;
-	gap: 28px;
+	gap: 24px;
 	width: 100%;
-	max-width: 360px;
+	max-width: 440px;
 	display: flex;
 }
 
@@ -134,6 +146,6 @@ defineExpose({
 .wide-hint {
 	font-size: 12px;
 	opacity: 0.75;
-	margin-top: -14px;
+	margin-top: -10px;
 }
 </style>
