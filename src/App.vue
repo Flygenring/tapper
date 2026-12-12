@@ -180,6 +180,7 @@ async function handleCopyChallengeLink() {
 	</div>
 </template>
 
+<!--suppress CssUnresolvedCustomProperty -->
 <style scoped>
 .app {
 	color: rgb(255, 255, 255);

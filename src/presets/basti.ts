@@ -6,12 +6,12 @@ export function createBastiPreset(images: string[]): GamePreset {
 		label: 'Madleg',
 		images,
 		confetti: {
-			size: 96,
+			size: 84,
 			count: 5,
-			launchSpeed: 7.5,
+			launchSpeed: 8,
 			upwardLift: 2.5,
-			gravity: 0.16,
-			drag: 0.985,
+			gravity: 0.15,
+			drag: 0.99,
 			fadeRate: 0.008,
 		},
 		theme: {
