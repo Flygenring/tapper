@@ -153,7 +153,7 @@ describe('confettiPhysics', () => {
 		expect(highConfig.size).toBe(256)
 		expect(highConfig.count).toBe(50)
 		expect(highConfig.maxParticles).toBe(0)
-		expect(highConfig.celebrationFountainCount).toBe(150)
+		expect(highConfig.celebrationFountainCount).toBe(500)
 		expect(highConfig.launchSpeed).toBeCloseTo(13.5, 5)
 		expect(highConfig.upwardLift).toBeCloseTo(5.5, 5)
 		expect(highConfig.gravity).toBeCloseTo(0.4, 5)

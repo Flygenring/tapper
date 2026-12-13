@@ -11,10 +11,11 @@ export function createBmmrPreset(images: string[]): GamePreset {
 			gameplay: {...DEFAULT_GAME_SETTINGS.gameplay, playtime: -1},
 			interface: {...DEFAULT_GAME_SETTINGS.interface, screenWideTap: false},
 			feedback: {...DEFAULT_GAME_SETTINGS.feedback},
-			confetti: {...DEFAULT_GAME_SETTINGS.confetti, style: 'runes', size: 36, count: 7},
+			confetti: {...DEFAULT_GAME_SETTINGS.confetti, style: 'runes', size: 36, count: 7, celebrationFountainCount: 250},
 			physics: getConfettiFeelPhysics('bouncy'),
 		},
 		theme: {
+
 			backgroundColor: '#141418',
 			accentColor: '#991b1b',
 			buttonBackgroundColor: '#7f1d1d',

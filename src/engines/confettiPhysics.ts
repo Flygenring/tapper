@@ -28,7 +28,7 @@ export function resolveConfettiConfiguration(
 		size: clamp(confetti.size, 16, 256),
 		count: clamp(Math.round(confetti.count), 1, 50),
 		maxParticles: confetti.particleCap ? defaultMaxParticles : 0,
-		celebrationFountainCount: clamp(Math.round(confetti.celebrationFountainCount), 0, 150),
+		celebrationFountainCount: clamp(Math.round(confetti.celebrationFountainCount), 0, 500),
 		launchSpeed: mapScale(physics.speed, 3.0, 13.5),
 		upwardLift: mapScale(physics.lift, 0.0, 5.5),
 		gravity: mapScale(physics.gravity, 0.04, 0.4),
