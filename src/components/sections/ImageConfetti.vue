@@ -1,20 +1,15 @@
 <script lang="ts" setup>
 import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
+import {useGameSettings} from '../../composables/useGameSettings'
 import {DEFAULT_CONFETTI_CONFIGURATION} from '../../constants/physics'
-import {
-	preloadImageSources,
-	spawnBurstParticles,
-	spawnCelebrationFountain,
-	stepAndRenderParticles,
-} from '../../engines/confettiPhysics'
+import {preloadImageSources, spawnBurstParticles, spawnCelebrationFountain, stepAndRenderParticles} from '../../engines/confettiPhysics'
 import type {ConfettiConfiguration, ConfettiParticle} from '../../types/physics'
-import type {PresetConfetti} from '../../types/preset'
 
 const props = defineProps<{
 	images: string[]
-	maxParticles: number
-	presetConfetti?: PresetConfetti
 }>()
+
+const {settings} = useGameSettings()
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const particles: ConfettiParticle[] = []
@@ -23,9 +18,15 @@ let animationFrameId: number | null = null
 let lastFrameTimestamp: number | null = null
 
 const configuration = computed<ConfettiConfiguration>(() => ({
-	...DEFAULT_CONFETTI_CONFIGURATION,
-	...props.presetConfetti,
-	maxParticles: props.maxParticles,
+	size: settings.confetti.size,
+	count: settings.confetti.count,
+	maxParticles: settings.confetti.particleCap ? DEFAULT_CONFETTI_CONFIGURATION.maxParticles : 0,
+	celebrationFountainCount: settings.confetti.celebrationFountainCount,
+	launchSpeed: settings.physics.launchSpeed,
+	upwardLift: settings.physics.upwardLift,
+	gravity: settings.physics.gravity,
+	drag: settings.physics.drag,
+	fadeRate: settings.physics.fadeRate,
 }))
 
 function resizeCanvas() {
@@ -82,6 +83,7 @@ function burst(originX: number, originY: number, customCount?: number) {
 		animationFrameId = requestAnimationFrame(animationLoop)
 	}
 }
+
 function celebrate() {
 	const viewportWidth = window.visualViewport?.width ?? window.innerWidth
 	const viewportHeight = window.visualViewport?.height ?? window.innerHeight
@@ -121,6 +123,7 @@ onUnmounted(() => {
 	window.visualViewport?.removeEventListener('scroll', resizeCanvas)
 	if(animationFrameId !== null) {
 		cancelAnimationFrame(animationFrameId)
+		animationFrameId = null
 		lastFrameTimestamp = null
 	}
 })

@@ -23,10 +23,10 @@ export function useGameSession(callbacks: SessionCallbacks) {
 	const {activePreset, settings} = useGameSettings()
 	const {playTapPop, playCountdownBeep, playRecordFanfare} = useSoundEffects()
 
-	const isUnlimited = computed(() => settings.playtime <= 0)
-	const gameDurationMilliseconds = computed(() => Math.max(1, settings.playtime) * 1000)
+	const isUnlimited = computed(() => settings.gameplay.playtime <= 0)
+	const gameDurationMilliseconds = computed(() => Math.max(1, settings.gameplay.playtime) * 1000)
 	const storageKey = computed(
-		() => `${HIGH_SCORE_STORAGE_PREFIX}-${activePreset.value.id}-${settings.playtime}`
+		() => `${HIGH_SCORE_STORAGE_PREFIX}-${activePreset.value.id}-${settings.gameplay.playtime}`
 	)
 
 	const gameState = ref<GameState>('start')
@@ -61,7 +61,9 @@ export function useGameSession(callbacks: SessionCallbacks) {
 	)
 
 	const actualRoundSeconds = computed(() =>
-		isUnlimited.value ? Math.max(0.1, elapsedTimeMilliseconds.value / 1000) : settings.playtime
+		isUnlimited.value
+			? Math.max(0.1, elapsedTimeMilliseconds.value / 1000)
+			: settings.gameplay.playtime
 	)
 
 	const formattedTime = computed(() => {
@@ -77,7 +79,7 @@ export function useGameSession(callbacks: SessionCallbacks) {
 	})
 
 	const isSuspectedBot = computed(() => {
-		if(!settings.antiCheat) return false
+		if(!settings.gameplay.antiCheat) return false
 		return score.value / actualRoundSeconds.value > AUTO_CLICKER_TPS_THRESHOLD
 	})
 
@@ -133,6 +135,7 @@ export function useGameSession(callbacks: SessionCallbacks) {
 		gameState.value = 'playing'
 		roundStartTime = performance.now()
 		roundEndTime = roundStartTime + gameDurationMilliseconds.value
+
 		timerIntervalId = window.setInterval(() => {
 			const now = performance.now()
 			elapsedTimeMilliseconds.value = now - roundStartTime
@@ -163,21 +166,21 @@ export function useGameSession(callbacks: SessionCallbacks) {
 		isNewRecord.value = false
 		tapBuckets.value = createInitialBuckets()
 
-		if(settings.countdownPhase) {
+		if(settings.interface.countdownPhase) {
 			countdownNumber.value = COUNTDOWN_START_NUMBER
 			gameState.value = 'countdown'
-			if(settings.soundEffects) playCountdownBeep(false)
+			if(settings.feedback.soundEffects) playCountdownBeep(false)
 
 			countdownIntervalId = window.setInterval(() => {
 				countdownNumber.value--
 				if(countdownNumber.value > 0) {
-					if(settings.soundEffects) playCountdownBeep(false)
+					if(settings.feedback.soundEffects) playCountdownBeep(false)
 				} else {
 					if(countdownIntervalId !== null) {
 						clearInterval(countdownIntervalId)
 						countdownIntervalId = null
 					}
-					if(settings.soundEffects) playCountdownBeep(true)
+					if(settings.feedback.soundEffects) playCountdownBeep(true)
 					beginActivePlay()
 				}
 			}, COUNTDOWN_STEP_MILLISECONDS)
@@ -203,9 +206,9 @@ export function useGameSession(callbacks: SessionCallbacks) {
 			tapBuckets.value[clampedIndex]++
 		}
 
-		if(settings.soundEffects) playTapPop(score.value)
+		if(settings.feedback.soundEffects) playTapPop(score.value)
 
-		if(settings.haptics && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+		if(settings.feedback.haptics && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
 			navigator.vibrate(HAPTIC_PULSE_MILLISECONDS)
 		}
 
@@ -224,7 +227,7 @@ export function useGameSession(callbacks: SessionCallbacks) {
 			isNewRecord.value = true
 			localStorage.setItem(storageKey.value, String(highScore.value))
 
-			if(settings.soundEffects) playRecordFanfare()
+			if(settings.feedback.soundEffects) playRecordFanfare()
 			callbacks.onRecordBurst()
 		}
 	}

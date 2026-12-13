@@ -14,8 +14,8 @@ describe('useGameSettings', () => {
 		const {activePreset, settings} = useGameSettings()
 
 		expect(activePreset.value.id).toBe('bolt')
-		expect(settings.playtime).toBe(5)
-		expect(settings.challengeShare).toBe(true)
+		expect(settings.gameplay.playtime).toBe(5)
+		expect(settings.interface.challengeShare).toBe(true)
 	})
 
 	it('recovers gracefully when localStorage contains malformed JSON', async () => {
@@ -24,8 +24,8 @@ describe('useGameSettings', () => {
 		const {useGameSettings} = await import('./useGameSettings')
 		const {settings} = useGameSettings()
 
-		expect(settings.playtime).toBe(5)
-		expect(settings.soundEffects).toBe(true)
+		expect(settings.gameplay.playtime).toBe(5)
+		expect(settings.feedback.soundEffects).toBe(true)
 	})
 
 	it('gives explicit URL ?preset= precedence over saved localStorage', async () => {
@@ -36,24 +36,24 @@ describe('useGameSettings', () => {
 		const {activePreset, settings} = useGameSettings()
 
 		expect(activePreset.value.id).toBe('basti')
-		expect(settings.playtime).toBe(10)
-		expect(settings.challengeShare).toBe(false)
+		expect(settings.gameplay.playtime).toBe(10)
+		expect(settings.interface.challengeShare).toBe(false)
 	})
 
 	it('persists updates to localStorage and restores preset defaults on reset', async () => {
 		const {useGameSettings} = await import('./useGameSettings')
 		const {settings, resetSettings} = useGameSettings()
 
-		settings.playtime = -1
-		settings.challengeShare = false
+		settings.gameplay.playtime = -1
+		settings.interface.challengeShare = false
 		await nextTick()
 
 		const stored = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || '{}')
-		expect(stored.playtime).toBe(-1)
-		expect(stored.challengeShare).toBe(false)
+		expect(stored.gameplay.playtime).toBe(-1)
+		expect(stored.interface.challengeShare).toBe(false)
 
 		resetSettings()
-		expect(settings.playtime).toBe(5)
-		expect(settings.challengeShare).toBe(true)
+		expect(settings.gameplay.playtime).toBe(5)
+		expect(settings.interface.challengeShare).toBe(true)
 	})
 })

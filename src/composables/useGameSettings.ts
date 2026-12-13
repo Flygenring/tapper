@@ -11,16 +11,43 @@ const urlPresetParameter =
 
 const activePreset = ref<GamePreset>(resolvePreset(urlPresetParameter))
 
+function cloneSettings(source: GameSettings): GameSettings {
+	return {
+		gameplay: {...source.gameplay},
+		interface: {...source.interface},
+		feedback: {...source.feedback},
+		confetti: {...source.confetti},
+		physics: {...source.physics},
+	}
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function mergeSettings(base: GameSettings, override: unknown): GameSettings {
+	const merged = cloneSettings(base)
+	if(!isPlainRecord(override)) return merged
+
+	if(isPlainRecord(override.gameplay)) Object.assign(merged.gameplay, override.gameplay)
+	if(isPlainRecord(override.interface)) Object.assign(merged.interface, override.interface)
+	if(isPlainRecord(override.feedback)) Object.assign(merged.feedback, override.feedback)
+	if(isPlainRecord(override.confetti)) Object.assign(merged.confetti, override.confetti)
+	if(isPlainRecord(override.physics)) Object.assign(merged.physics, override.physics)
+
+	return merged
+}
+
 function loadSettings(preset: GamePreset): GameSettings {
 	try {
 		if(urlPresetParameter) {
-			return {...preset.settings}
+			return cloneSettings(preset.settings)
 		}
 		const rawSettings = localStorage.getItem(SETTINGS_STORAGE_KEY)
-		if(!rawSettings) return {...preset.settings}
-		return {...preset.settings, ...JSON.parse(rawSettings)}
+		if(!rawSettings) return cloneSettings(preset.settings)
+		return mergeSettings(preset.settings, JSON.parse(rawSettings))
 	} catch {
-		return {...preset.settings}
+		return cloneSettings(preset.settings)
 	}
 }
 
@@ -36,7 +63,12 @@ watch(
 
 export function useGameSettings() {
 	function resetSettings() {
-		Object.assign(settings, activePreset.value.settings)
+		const defaults = cloneSettings(activePreset.value.settings)
+		Object.assign(settings.gameplay, defaults.gameplay)
+		Object.assign(settings.interface, defaults.interface)
+		Object.assign(settings.feedback, defaults.feedback)
+		Object.assign(settings.confetti, defaults.confetti)
+		Object.assign(settings.physics, defaults.physics)
 	}
 
 	return {

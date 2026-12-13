@@ -28,8 +28,8 @@ describe('useGameSession', () => {
 		window.history.replaceState({}, '', '/')
 		const {resetSettings, settings} = useGameSettings()
 		resetSettings()
-		settings.soundEffects = false
-		settings.haptics = false
+		settings.feedback.soundEffects = false
+		settings.feedback.haptics = false
 	})
 
 	afterEach(() => {
@@ -73,8 +73,8 @@ describe('useGameSession', () => {
 
 	it('stores separate high scores per round duration', async () => {
 		const {settings} = useGameSettings()
-		settings.countdownPhase = false
-		settings.playtime = 5
+		settings.interface.countdownPhase = false
+		settings.gameplay.playtime = 5
 
 		const {wrapper, session} = mountSessionHarness()
 
@@ -84,7 +84,7 @@ describe('useGameSession', () => {
 		vi.advanceTimersByTime(5100)
 		expect(session.highScore.value).toBe(2)
 
-		settings.playtime = 10
+		settings.gameplay.playtime = 10
 		await nextTick()
 		expect(session.highScore.value).toBe(0)
 
@@ -95,7 +95,7 @@ describe('useGameSession', () => {
 		vi.advanceTimersByTime(10100)
 		expect(session.highScore.value).toBe(3)
 
-		settings.playtime = 5
+		settings.gameplay.playtime = 5
 		await nextTick()
 		expect(session.highScore.value).toBe(2)
 
@@ -104,8 +104,8 @@ describe('useGameSession', () => {
 
 	it('pads empty 500ms buckets continuously during unlimited mode even when idle', () => {
 		const {settings} = useGameSettings()
-		settings.countdownPhase = false
-		settings.playtime = -1
+		settings.interface.countdownPhase = false
+		settings.gameplay.playtime = -1
 
 		const {wrapper, session} = mountSessionHarness()
 
@@ -128,7 +128,7 @@ describe('useGameSession', () => {
 	it('evaluates challenge target rank when ?challenge= is present in URL', () => {
 		window.history.replaceState({}, '', '/?challenge=10&name=Sam')
 		const {settings} = useGameSettings()
-		settings.countdownPhase = false
+		settings.interface.countdownPhase = false
 
 		const {wrapper, session} = mountSessionHarness()
 		session.initiateRound()
@@ -143,9 +143,9 @@ describe('useGameSession', () => {
 
 	it('flags auto-clicker speeds above 35 taps per second and blocks record saving', () => {
 		const {settings} = useGameSettings()
-		settings.countdownPhase = false
-		settings.playtime = 5
-		settings.antiCheat = true
+		settings.interface.countdownPhase = false
+		settings.gameplay.playtime = 5
+		settings.gameplay.antiCheat = true
 
 		const {wrapper, session, onRecordBurst} = mountSessionHarness()
 

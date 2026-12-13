@@ -10,7 +10,6 @@ import StartView from './components/views/StartView.vue'
 import {useGameSession} from './composables/useGameSession'
 import {useGameSettings} from './composables/useGameSettings'
 import {COPY_FEEDBACK_MILLISECONDS} from './constants/game'
-import {DEFAULT_CONFETTI_CONFIGURATION} from './constants/physics'
 import {buildChallengeUrl} from './engines/challengeCodec'
 
 const {activePreset, settings} = useGameSettings()
@@ -64,7 +63,7 @@ function handleButtonPointerDown(event: PointerEvent) {
 }
 
 function handleMainPointerDown(event: PointerEvent) {
-	if(!settings.screenWideTap || session.gameState.value !== 'playing') return
+	if(!settings.interface.screenWideTap || session.gameState.value !== 'playing') return
 	if(playingViewRef.value?.isButtonTarget(event.target)) return
 	if(activePointers.value.has(event.pointerId)) return
 	activePointers.value.add(event.pointerId)
@@ -101,26 +100,26 @@ async function handleCopyChallengeLink() {
 		@pointercancel="handlePointerUp"
 		@pointerup="handlePointerUp"
 	>
-		<ImageConfetti
-			ref="confettiRef"
-			:images="activePreset.images"
-			:max-particles="settings.particleCap ? DEFAULT_CONFETTI_CONFIGURATION.maxParticles : 0"
-			:preset-confetti="activePreset.confetti"
-		/>
+		<ImageConfetti ref="confettiRef" :images="activePreset.images" />
 
-		<SettingsModal :is-open="isSettingsOpen" @close="isSettingsOpen = false"/>
+		<SettingsModal :is-open="isSettingsOpen" @close="isSettingsOpen = false" />
 
 		<AppHeader
 			:high-score="session.highScore.value"
-			:share-label="linkCopied ? activePreset.texts.shareCopiedButton : activePreset.texts.shareButton"
-			:show-share-button="settings.challengeShare && session.gameState.value === 'finished'"
+			:share-label="
+				linkCopied ? activePreset.texts.shareCopiedButton : activePreset.texts.shareButton
+			"
+			:show-share-button="
+				session.gameState.value === 'finished' && settings.interface.challengeShare
+			"
 			@open-settings="isSettingsOpen = true"
 			@share="handleCopyChallengeLink"
 		/>
 
 		<main
 			:class="{
-				'screen-wide-active': settings.screenWideTap && session.gameState.value === 'playing',
+				'screen-wide-active':
+					settings.interface.screenWideTap && session.gameState.value === 'playing',
 			}"
 			@pointerdown="handleMainPointerDown"
 		>
@@ -147,11 +146,11 @@ async function handleCopyChallengeLink() {
 				:progress="session.timerProgress.value"
 				:round-duration-seconds="session.actualRoundSeconds.value"
 				:score="session.score.value"
-				:screen-wide-tap="settings.screenWideTap"
-				:show-progress-ring="settings.progressRing"
-				:show-tps-breakdown="settings.tpsBreakdown"
-				:tap-button-label="activePreset.texts.tapButton"
+				:screen-wide-tap="settings.interface.screenWideTap"
+				:show-progress-ring="settings.interface.progressRing"
+				:show-tps-breakdown="settings.interface.tpsBreakdown"
 				:tap-buckets="session.tapBuckets.value"
+				:tap-button-label="activePreset.texts.tapButton"
 				@button-pointer-down="handleButtonPointerDown"
 				@finish-round="handleFinishRound"
 				@pointer-up="handlePointerUp"
@@ -164,8 +163,8 @@ async function handleCopyChallengeLink() {
 				:rank="session.deliveryRank.value"
 				:round-duration-seconds="session.actualRoundSeconds.value"
 				:score="session.score.value"
-				:show-scoring-tiers="settings.scoringTiers"
-				:show-tps-breakdown="settings.tpsBreakdown"
+				:show-scoring-tiers="settings.interface.scoringTiers"
+				:show-tps-breakdown="settings.interface.tpsBreakdown"
 				:tap-buckets="session.tapBuckets.value"
 				:texts="activePreset.texts"
 			/>

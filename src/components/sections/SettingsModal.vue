@@ -2,7 +2,6 @@
 import {computed} from 'vue'
 import {useGameSettings} from '../../composables/useGameSettings'
 import {DURATION_CHOICES} from '../../constants/game'
-import type {GameSettings} from '../../types/game'
 import PillSwitcher from '../primitives/PillSwitcher.vue'
 import ToggleSwitch from '../primitives/ToggleSwitch.vue'
 
@@ -21,66 +20,11 @@ const durationOptions = DURATION_CHOICES.map((choice) => ({
 	label: choice > 0 ? `${choice}s` : 'Unlimited',
 }))
 
-type BooleanSettingKey = {
-	[K in keyof GameSettings]: GameSettings[K] extends boolean ? K : never
-}[keyof GameSettings]
-
-interface ToggleOption {
-	key: BooleanSettingKey
-	title: string
-	description: string
-}
-
-const toggleOptions = computed<ToggleOption[]>(() => [
-	{
-		key: 'scoringTiers',
-		title: 'Scoring Milestone Tiers',
-		description: 'Show scoring tiers on results',
-	},
-	{
-		key: 'soundEffects',
-		title: 'Synthesised Tap Sounds',
-		description: 'Pitch-rising Web Audio pops and record fanfare',
-	},
-	{
-		key: 'haptics',
-		title: 'Haptic Vibration',
-		description: 'Subtle vibration pulse on supported mobile devices',
-	},
-	{
-		key: 'progressRing',
-		title: 'Button Countdown Ring',
-		description: 'Animated progress ring around the tap button',
-	},
-	{
-		key: 'screenWideTap',
-		title: 'Screen-Wide Tap Zone',
-		description: 'Count taps anywhere in the play area, not just the circle',
-	},
-	{
-		key: 'countdownPhase',
-		title: '3-2-1-GO! Countdown',
-		description:
-			settings.playtime > 0
-				? `Brief get-ready countdown before the ${settings.playtime}-second clock starts`
-				: 'Brief get-ready countdown before the timer starts',
-	},
-	{
-		key: 'tpsBreakdown',
-		title: 'Taps Per Second & Rhythm Sparkline',
-		description: 'Show average speed, peak burst, and rhythm graph',
-	},
-	{
-		key: 'particleCap',
-		title: '60 Frames Per Second Particle Budget',
-		description: 'Cap confetti at 200 images to prevent lag on older phones',
-	},
-	{
-		key: 'antiCheat',
-		title: 'Auto-Clicker Detection',
-		description: 'Flag speeds above 35 taps per second with a playful badge',
-	},
-])
+const countdownDescription = computed(() =>
+	settings.gameplay.playtime > 0
+		? `Brief get-ready countdown before the ${settings.gameplay.playtime}-second clock starts`
+		: 'Brief get-ready countdown before the timer starts'
+)
 </script>
 
 <template>
@@ -100,20 +44,67 @@ const toggleOptions = computed<ToggleOption[]>(() => [
 				</div>
 
 				<div class="modal-body">
+					<div class="settings-group-label">Gameplay</div>
 					<PillSwitcher
-						:model-value="settings.playtime"
+						:model-value="settings.gameplay.playtime"
 						:options="durationOptions"
 						description="Choose how long each round lasts"
 						title="Round Duration (seconds)"
-						@update:model-value="settings.playtime = Number($event)"
+						@update:model-value="settings.gameplay.playtime = Number($event)"
+					/>
+					<ToggleSwitch
+						v-model="settings.gameplay.antiCheat"
+						description="Flag speeds above 35 taps per second with a playful badge"
+						title="Auto-Clicker Detection"
 					/>
 
+					<div class="settings-group-label">Interface</div>
 					<ToggleSwitch
-						v-for="option in toggleOptions"
-						:key="option.key"
-						v-model="settings[option.key]"
-						:description="option.description"
-						:title="option.title"
+						v-model="settings.interface.scoringTiers"
+						description="Show scoring tiers on results"
+						title="Scoring Milestone Tiers"
+					/>
+					<ToggleSwitch
+						v-model="settings.interface.progressRing"
+						description="Animated progress ring around the tap button"
+						title="Button Countdown Ring"
+					/>
+					<ToggleSwitch
+						v-model="settings.interface.screenWideTap"
+						description="Count taps anywhere in the play area, not just the circle"
+						title="Screen-Wide Tap Zone"
+					/>
+					<ToggleSwitch
+						v-model="settings.interface.countdownPhase"
+						:description="countdownDescription"
+						title="3-2-1-GO! Countdown"
+					/>
+					<ToggleSwitch
+						v-model="settings.interface.tpsBreakdown"
+						description="Show average speed, peak burst, and rhythm graph"
+						title="Taps Per Second & Rhythm Sparkline"
+					/>
+					<ToggleSwitch
+						v-model="settings.interface.challengeShare"
+						description="Show the share button on results to challenge friends"
+						title="Challenge Friend Link"
+					/>
+
+					<div class="settings-group-label">Feedback & Confetti</div>
+					<ToggleSwitch
+						v-model="settings.feedback.soundEffects"
+						description="Pitch-rising Web Audio pops and record fanfare"
+						title="Synthesised Tap Sounds"
+					/>
+					<ToggleSwitch
+						v-model="settings.feedback.haptics"
+						description="Subtle vibration pulse on supported mobile devices"
+						title="Haptic Vibration"
+					/>
+					<ToggleSwitch
+						v-model="settings.confetti.particleCap"
+						description="Cap confetti at 200 images to prevent lag on older phones"
+						title="60 Frames Per Second Particle Budget"
 					/>
 				</div>
 
@@ -126,6 +117,7 @@ const toggleOptions = computed<ToggleOption[]>(() => [
 	</Teleport>
 </template>
 
+<!--suppress CssUnresolvedCustomProperty -->
 <style scoped>
 .modal-backdrop {
 	position: fixed;
@@ -180,11 +172,24 @@ const toggleOptions = computed<ToggleOption[]>(() => [
 }
 
 .modal-body {
-	padding: 12px 20px;
+	padding: 12px 20px 16px;
 	overflow-y: auto;
 	display: flex;
 	flex-direction: column;
 	gap: 14px;
+}
+
+.settings-group-label {
+	font-size: 11px;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.7px;
+	color: #a1a1aa;
+	margin-top: 4px;
+}
+
+.settings-group-label:first-child {
+	margin-top: 0;
 }
 
 .modal-footer {

@@ -1,3 +1,4 @@
+import {DEFAULT_GAME_SETTINGS} from '../constants/game'
 import type {GamePreset} from '../types/preset'
 
 export function createBmmrPreset(images: string[]): GamePreset {
@@ -63,17 +64,11 @@ export function createBmmrPreset(images: string[]): GamePreset {
 			],
 		},
 		settings: {
-			playtime: -1,
-			scoringTiers: true,
-			soundEffects: true,
-			haptics: true,
-			progressRing: true,
-			screenWideTap: true,
-			particleCap: true,
-			countdownPhase: true,
-			tpsBreakdown: true,
-			antiCheat: true,
-			challengeShare: true,
+			gameplay: {...DEFAULT_GAME_SETTINGS.gameplay, playtime: -1},
+			interface: {...DEFAULT_GAME_SETTINGS.interface, challengeShare: false},
+			feedback: {...DEFAULT_GAME_SETTINGS.feedback},
+			confetti: {...DEFAULT_GAME_SETTINGS.confetti},
+			physics: {...DEFAULT_GAME_SETTINGS.physics},
 		},
 	}
 }

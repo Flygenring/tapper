@@ -1,17 +1,45 @@
 export type GameState = 'start' | 'countdown' | 'playing' | 'finished'
 
+export interface GameplaySettings {
+	playtime: number
+	antiCheat: boolean
+}
+
+export interface InterfaceSettings {
+	scoringTiers: boolean
+	progressRing: boolean
+	screenWideTap: boolean
+	countdownPhase: boolean
+	tpsBreakdown: boolean
+	challengeShare: boolean
+}
+
+export interface FeedbackSettings {
+	soundEffects: boolean
+	haptics: boolean
+}
+
+export interface ConfettiSettings {
+	size: number
+	count: number
+	particleCap: boolean
+	celebrationFountainCount: number
+}
+
+export interface PhysicsSettings {
+	launchSpeed: number
+	upwardLift: number
+	gravity: number
+	drag: number
+	fadeRate: number
+}
+
 export interface GameSettings {
-	playtime: number            // How long is the round
-	scoringTiers: boolean       // Themed scoring milestone ranks
-	soundEffects: boolean       // Audio cues for game mechanics
-	haptics: boolean            // Mobile vibration pulses on tap
-	progressRing: boolean       // SVG countdown ring around the TAP button
-	screenWideTap: boolean      // Anywhere in <main> counts as a tap
-	particleCap: boolean        // Cap active canvas particles at 200 for 60fps
-	countdownPhase: boolean     // 3-2-1-GO! countdown before round starts
-	tpsBreakdown: boolean       // Peak TPS & rhythm sparkline on results
-	antiCheat: boolean          // Flag suspected auto-clickers
-	challengeShare: boolean     // Show the challenge link
+	gameplay: GameplaySettings
+	interface: InterfaceSettings
+	feedback: FeedbackSettings
+	confetti: ConfettiSettings
+	physics: PhysicsSettings
 }
 
 export interface ScoreRank {

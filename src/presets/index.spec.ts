@@ -17,7 +17,7 @@ describe('presets registry', () => {
 		for(const [identifier, preset] of Object.entries(PRESETS)) {
 			expect(resolvePreset(identifier)).toBe(preset)
 			expect(preset.id).toBe(identifier)
-			expect(typeof preset.settings.challengeShare).toBe('boolean')
+			expect(typeof preset.settings.interface.challengeShare).toBe('boolean')
 			expect(preset.texts.ranks.length).toBeGreaterThan(0)
 
 			// Lowest tier must catch 0 points so every score maps to a rank

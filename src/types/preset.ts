@@ -1,5 +1,4 @@
 import type {GameSettings, ScoreRank} from './game'
-import type {ConfettiConfiguration} from './physics'
 
 export interface PresetRankTier extends ScoreRank {
 	minScore: number
@@ -30,13 +29,10 @@ export interface PresetTheme {
 	accentColor: string
 }
 
-export type PresetConfetti = Partial<ConfettiConfiguration>
-
 export interface GamePreset {
 	id: string
 	label: string
 	images: string[]
-	confetti?: PresetConfetti
 	theme: PresetTheme
 	texts: PresetTexts
 	settings: GameSettings

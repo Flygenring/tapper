@@ -1,3 +1,4 @@
+import {DEFAULT_GAME_SETTINGS} from '../constants/game'
 import type {GamePreset} from '../types/preset'
 
 export function createBastiPreset(images: string[]): GamePreset {
@@ -5,18 +6,19 @@ export function createBastiPreset(images: string[]): GamePreset {
 		id: 'basti',
 		label: 'Madleg',
 		images,
-		confetti: {
-			size: 84,
-			count: 5,
-			launchSpeed: 8,
-			upwardLift: 2.5,
-			gravity: 0.15,
-			drag: 0.99,
-			fadeRate: 0.008,
-		},
 		theme: {
 			backgroundColor: '#009de0',
 			accentColor: '#009de0',
+		},
+		settings: {
+			gameplay: {
+				playtime: 10,
+				antiCheat: false,
+			},
+			interface: {...DEFAULT_GAME_SETTINGS.interface, tpsBreakdown: false, challengeShare: false},
+			feedback: {...DEFAULT_GAME_SETTINGS.feedback},
+			confetti: {...DEFAULT_GAME_SETTINGS.confetti, particleCap: false},
+			physics: {...DEFAULT_GAME_SETTINGS.physics},
 		},
 		texts: {
 			taglines: [
@@ -55,19 +57,6 @@ export function createBastiPreset(images: string[]): GamePreset {
 					perk: 'Du satte da spillet i gang.',
 				},
 			],
-		},
-		settings: {
-			playtime: 10,
-			scoringTiers: true,
-			soundEffects: true,
-			haptics: true,
-			progressRing: true,
-			screenWideTap: true,
-			particleCap: false,
-			countdownPhase: true,
-			tpsBreakdown: false,
-			antiCheat: false,
-			challengeShare: false,
 		},
 	}
 }

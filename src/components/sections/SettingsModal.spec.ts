@@ -30,10 +30,10 @@ describe('SettingsModal', () => {
 			.findAll('button[role="radio"]')
 			.find((button) => button.text() === 'Unlimited')
 		await unlimitedButton?.trigger('click')
-		expect(settings.playtime).toBe(-1)
+		expect(settings.gameplay.playtime).toBe(-1)
 
 		await wrapper.find('.btn-reset').trigger('click')
-		expect(settings.playtime).toBe(5)
+		expect(settings.gameplay.playtime).toBe(5)
 
 		await wrapper.find('.modal-backdrop').trigger('click')
 		expect(wrapper.emitted('close')).toHaveLength(1)

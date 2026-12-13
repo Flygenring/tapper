@@ -9,9 +9,9 @@ describe('App integration', () => {
 		localStorage.clear()
 		const {resetSettings, settings} = useGameSettings()
 		resetSettings()
-		settings.countdownPhase = false
-		settings.soundEffects = false
-		settings.haptics = false
+		settings.interface.countdownPhase = false
+		settings.feedback.soundEffects = false
+		settings.feedback.haptics = false
 	})
 
 	afterEach(() => {
@@ -43,7 +43,7 @@ describe('App integration', () => {
 
 	it('respects screenWideTap setting when tapping outside the circle button', async() => {
 		const {settings} = useGameSettings()
-		settings.screenWideTap = false
+		settings.interface.screenWideTap = false
 
 		const wrapper = mount(App)
 		await wrapper.find('.btn-start').trigger('click')
@@ -51,7 +51,7 @@ describe('App integration', () => {
 		await wrapper.find('main').trigger('pointerdown', {pointerId: 1, clientX: 10, clientY: 10})
 		expect(wrapper.find('.current-count').text()).toBe('0')
 
-		settings.screenWideTap = true
+		settings.interface.screenWideTap = true
 		await wrapper.find('main').trigger('pointerdown', {pointerId: 2, clientX: 10, clientY: 10})
 		expect(wrapper.find('.current-count').text()).toBe('1')
 
@@ -60,8 +60,8 @@ describe('App integration', () => {
 
 	it('hides the challenge share button on results when challengeShare is false', async() => {
 		const {settings} = useGameSettings()
-		settings.challengeShare = false
-		settings.playtime = 5
+		settings.interface.challengeShare = false
+		settings.gameplay.playtime = 5
 
 		const wrapper = mount(App)
 		await wrapper.find('.btn-start').trigger('click')
@@ -70,7 +70,7 @@ describe('App integration', () => {
 
 		expect(wrapper.find('.btn-share').exists()).toBe(false)
 
-		settings.challengeShare = true
+		settings.interface.challengeShare = true
 		await wrapper.vm.$nextTick()
 		expect(wrapper.find('.btn-share').exists()).toBe(true)
 
@@ -79,8 +79,8 @@ describe('App integration', () => {
 
 	it('displays the live sparkline during unlimited play and finishes manually', async() => {
 		const {settings} = useGameSettings()
-		settings.playtime = -1
-		settings.tpsBreakdown = true
+		settings.gameplay.playtime = -1
+		settings.interface.tpsBreakdown = true
 
 		const wrapper = mount(App)
 		await wrapper.find('.btn-start').trigger('click')

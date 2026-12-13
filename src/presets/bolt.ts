@@ -1,3 +1,4 @@
+import {DEFAULT_GAME_SETTINGS} from '../constants/game'
 import type {GamePreset} from '../types/preset'
 
 export function createBoltPreset(images: string[]): GamePreset {
@@ -5,15 +6,6 @@ export function createBoltPreset(images: string[]): GamePreset {
 		id: 'bolt',
 		label: 'Food delivery',
 		images,
-		confetti: {
-			size: 84,
-			count: 5,
-			launchSpeed: 7.5,
-			upwardLift: 2.5,
-			gravity: 0.16,
-			drag: 0.985,
-			fadeRate: 0.008,
-		},
 		theme: {
 			backgroundColor: '#009de0',
 			accentColor: '#009de0',
@@ -57,17 +49,11 @@ export function createBoltPreset(images: string[]): GamePreset {
 			],
 		},
 		settings: {
-			playtime: 5,
-			scoringTiers: true,
-			soundEffects: true,
-			haptics: true,
-			progressRing: true,
-			screenWideTap: true,
-			particleCap: true,
-			countdownPhase: true,
-			tpsBreakdown: true,
-			antiCheat: true,
-			challengeShare: true,
+			gameplay: {...DEFAULT_GAME_SETTINGS.gameplay},
+			interface: {...DEFAULT_GAME_SETTINGS.interface},
+			feedback: {...DEFAULT_GAME_SETTINGS.feedback},
+			confetti: {...DEFAULT_GAME_SETTINGS.confetti},
+			physics: {...DEFAULT_GAME_SETTINGS.physics},
 		},
 	}
 }
