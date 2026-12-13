@@ -162,4 +162,22 @@ describe('useGameSession', () => {
 
 		wrapper.unmount()
 	})
+
+	it('clamps actualRoundSeconds to 0.1s if an unlimited round finishes immediately', () => {
+		const {settings} = useGameSettings()
+		settings.interface.countdownPhase = false
+		settings.gameplay.playtime = -1
+
+		const {wrapper, session} = mountSessionHarness()
+
+		session.initiateRound()
+		session.registerTap()
+		session.finishRound()
+
+		expect(session.gameState.value).toBe('finished')
+		expect(session.actualRoundSeconds.value).toBe(0.1)
+		expect(Number.isFinite(session.score.value / session.actualRoundSeconds.value)).toBe(true)
+
+		wrapper.unmount()
+	})
 })

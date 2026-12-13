@@ -1,6 +1,6 @@
 import {describe, expect, it, vi} from 'vitest'
 import {DEFAULT_CONFETTI_CONFIGURATION} from '../constants/physics'
-import {spawnBurstParticles, spawnCelebrationFountain, stepAndRenderParticles} from './confettiPhysics'
+import {resolveConfettiConfiguration, spawnBurstParticles, spawnCelebrationFountain, stepAndRenderParticles} from './confettiPhysics'
 import type {ConfettiParticle} from '../types/physics'
 
 function createMockContext(): CanvasRenderingContext2D {
@@ -115,5 +115,37 @@ describe('confettiPhysics', () => {
 
 		expect(tabSwitchList[0].y).toBeCloseTo(maxStepList[0].y, 5)
 		expect(tabSwitchList[0].opacity).toBeCloseTo(maxStepList[0].opacity, 5)
+	})
+
+	it('clamps out-of-range human physics scales and converts fadeSeconds accurately', () => {
+		const lowConfig = resolveConfettiConfiguration(
+			{size: 5, count: 0, particleCap: true, celebrationFountainCount: -4},
+			{speed: -10, lift: 0, gravity: -3, airResistance: 0, fadeSeconds: 0},
+			200
+		)
+		expect(lowConfig.size).toBe(16)
+		expect(lowConfig.count).toBe(1)
+		expect(lowConfig.celebrationFountainCount).toBe(0)
+		expect(lowConfig.launchSpeed).toBeCloseTo(3.0, 5)
+		expect(lowConfig.upwardLift).toBeCloseTo(0.0, 5)
+		expect(lowConfig.gravity).toBeCloseTo(0.04, 5)
+		expect(lowConfig.drag).toBeCloseTo(0.995, 5)
+		// 0s clamps to 0.3s -> 1 / (0.3 * 60) = 1 / 18
+		expect(lowConfig.fadeRate).toBeCloseTo(1 / 18, 5)
+
+		const highConfig = resolveConfettiConfiguration(
+			{size: 999, count: 200, particleCap: false, celebrationFountainCount: 500},
+			{speed: 50, lift: 25, gravity: 99, airResistance: 42, fadeSeconds: 2.0},
+			200
+		)
+		expect(highConfig.size).toBe(256)
+		expect(highConfig.count).toBe(50)
+		expect(highConfig.maxParticles).toBe(0)
+		expect(highConfig.celebrationFountainCount).toBe(150)
+		expect(highConfig.launchSpeed).toBeCloseTo(13.5, 5)
+		expect(highConfig.upwardLift).toBeCloseTo(5.5, 5)
+		expect(highConfig.gravity).toBeCloseTo(0.4, 5)
+		expect(highConfig.drag).toBeCloseTo(0.94, 5)
+		expect(highConfig.fadeRate).toBeCloseTo(1 / 120, 5)
 	})
 })

@@ -72,72 +72,82 @@ const countdownDescription = computed(() =>
 				<div class="modal-body">
 					<div class="settings-group-label">Gameplay</div>
 					<PillSwitcher
-						:model-value="settings.gameplay.playtime"
 						:options="durationOptions"
+						:selected-value="settings.gameplay.playtime"
 						description="Choose how long each round lasts"
 						title="Round Duration (seconds)"
-						@update:model-value="settings.gameplay.playtime = Number($event)"
+						@select-option="settings.gameplay.playtime = Number($event)"
 					/>
 					<ToggleSwitch
-						v-model="settings.gameplay.antiCheat"
+						:is-checked="settings.gameplay.antiCheat"
 						description="Flag speeds above 35 taps per second with a playful badge"
 						title="Auto-Clicker Detection"
+						@toggle="settings.gameplay.antiCheat = $event"
 					/>
 
 					<div class="settings-group-label">Interface</div>
 					<ToggleSwitch
-						v-model="settings.interface.scoringTiers"
+						:is-checked="settings.interface.scoringTiers"
 						description="Show scoring tiers on results"
 						title="Scoring Milestone Tiers"
+						@toggle="settings.interface.scoringTiers = $event"
 					/>
 					<ToggleSwitch
-						v-model="settings.interface.progressRing"
+						:is-checked="settings.interface.progressRing"
 						description="Animated progress ring around the tap button"
 						title="Button Countdown Ring"
+						@toggle="settings.interface.progressRing = $event"
 					/>
 					<ToggleSwitch
-						v-model="settings.interface.screenWideTap"
+						:is-checked="settings.interface.screenWideTap"
 						description="Count taps anywhere in the play area, not just the circle"
 						title="Screen-Wide Tap Zone"
+						@toggle="settings.interface.screenWideTap = $event"
 					/>
 					<ToggleSwitch
-						v-model="settings.interface.countdownPhase"
+						:is-checked="settings.interface.countdownPhase"
 						:description="countdownDescription"
 						title="3-2-1-GO! Countdown"
+						@toggle="settings.interface.countdownPhase = $event"
 					/>
 					<ToggleSwitch
-						v-model="settings.interface.tpsBreakdown"
+						:is-checked="settings.interface.tpsBreakdown"
 						description="Show average speed, peak burst, and rhythm graph"
 						title="Taps Per Second & Rhythm Sparkline"
+						@toggle="settings.interface.tpsBreakdown = $event"
 					/>
 					<ToggleSwitch
-						v-model="settings.interface.challengeShare"
+						:is-checked="settings.interface.challengeShare"
 						description="Show the share button on results to challenge friends"
 						title="Challenge Friend Link"
+						@toggle="settings.interface.challengeShare = $event"
 					/>
 
 					<div class="settings-group-label">Feedback & Confetti</div>
 					<PillSwitcher
-						:model-value="activeConfettiFeel"
 						:options="confettiFeelOptions"
+						:selected-value="activeConfettiFeel"
 						description="Choose how confetti bursts and drifts across the screen"
 						title="Confetti Feel"
-						@update:model-value="applyConfettiFeel"
+						@select-option="applyConfettiFeel($event)"
 					/>
 					<ToggleSwitch
-						v-model="settings.feedback.soundEffects"
+						:is-checked="settings.feedback.soundEffects"
 						description="Pitch-rising Web Audio pops and record fanfare"
 						title="Synthesised Tap Sounds"
+						@toggle="settings.feedback.soundEffects = $event"
 					/>
 					<ToggleSwitch
-						v-model="settings.feedback.haptics"
+						:is-checked="settings.feedback.haptics"
 						description="Subtle vibration pulse on supported mobile devices"
 						title="Haptic Vibration"
+						@toggle="settings.feedback.haptics = $event"
 					/>
 					<ToggleSwitch
-						v-model="settings.confetti.particleCap"
+						:is-checked="settings.confetti.particleCap"
 						description="Cap confetti at 200 images to prevent lag on older phones"
 						title="60 Frames Per Second Particle Budget"
+						@toggle="settings.confetti.particleCap = $event"
 					/>
 				</div>
 

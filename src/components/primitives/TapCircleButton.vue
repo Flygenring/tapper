@@ -48,6 +48,7 @@ defineExpose({
 	</button>
 </template>
 
+<!--suppress CssUnresolvedCustomProperty -->
 <style scoped>
 .tap-circle-button {
 	cursor: pointer;

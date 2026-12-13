@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 defineProps<{
-	modelValue: boolean
+	isChecked: boolean
 	title: string
 	description: string
 }>()
 
 const emit = defineEmits<{
-	'update:modelValue': [value: boolean]
+	toggle: [checked: boolean]
 }>()
 </script>
 
@@ -17,10 +17,10 @@ const emit = defineEmits<{
 			<span class="setting-description">{{ description }}</span>
 		</div>
 		<input
-			:checked="modelValue"
+			:checked="isChecked"
 			class="toggle-input"
 			type="checkbox"
-			@change="emit('update:modelValue', ($event.target as HTMLInputElement).checked)"
+			@change="emit('toggle', ($event.target as HTMLInputElement).checked)"
 		/>
 		<span aria-hidden="true" class="toggle-track">
 			<span class="toggle-thumb"></span>
@@ -28,6 +28,7 @@ const emit = defineEmits<{
 	</label>
 </template>
 
+<!--suppress CssUnresolvedCustomProperty -->
 <style scoped>
 .setting-row {
 	display: flex;

@@ -21,7 +21,7 @@ describe('Primitive controls', () => {
 	it('renders PillSwitcher options and emits selected value on click', async () => {
 		const wrapper = mount(PillSwitcher, {
 			props: {
-				modelValue: 5,
+				selectedValue: 5,
 				title: 'Duration',
 				description: 'Pick duration',
 				options: [
@@ -37,13 +37,13 @@ describe('Primitive controls', () => {
 		expect(buttons[1].attributes('aria-checked')).toBe('false')
 
 		await buttons[1].trigger('click')
-		expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([-1])
+		expect(wrapper.emitted('selectOption')?.[0]).toEqual(Array.of(-1))
 	})
 
 	it('renders ToggleSwitch state and emits boolean updates on change', async () => {
 		const wrapper = mount(ToggleSwitch, {
 			props: {
-				modelValue: true,
+				isChecked: true,
 				title: 'Haptics',
 				description: 'Vibration feedback',
 			},
@@ -53,6 +53,6 @@ describe('Primitive controls', () => {
 		expect((checkbox.element as HTMLInputElement).checked).toBe(true)
 
 		await checkbox.setValue(false)
-		expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([false])
+		expect(wrapper.emitted('toggle')?.[0]).toEqual(Array.of(false))
 	})
 })

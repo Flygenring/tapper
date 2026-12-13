@@ -5,14 +5,14 @@ export interface PillOption<ValueType extends number | string> {
 }
 
 defineProps<{
-	modelValue: number | string
+	selectedValue: number | string
 	title: string
 	description: string
 	options: ReadonlyArray<PillOption<number | string>>
 }>()
 
 const emit = defineEmits<{
-	'update:modelValue': [value: number | string]
+	selectOption: [value: number | string]
 }>()
 </script>
 
@@ -27,12 +27,12 @@ const emit = defineEmits<{
 			<button
 				v-for="option in options"
 				:key="option.value"
-				:aria-checked="modelValue === option.value"
-				:class="{ 'is-active': modelValue === option.value }"
+				:aria-checked="selectedValue === option.value"
+				:class="{ 'is-active': selectedValue === option.value }"
 				class="pill-option"
 				role="radio"
 				type="button"
-				@click="emit('update:modelValue', option.value)"
+				@click="emit('selectOption', option.value)"
 			>
 				{{ option.label }}
 			</button>
@@ -40,6 +40,7 @@ const emit = defineEmits<{
 	</div>
 </template>
 
+<!--suppress CssUnresolvedCustomProperty -->
 <style scoped>
 .setting-row {
 	display: flex;
