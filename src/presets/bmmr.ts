@@ -6,6 +6,19 @@ export function createBmmrPreset(images: string[]): GamePreset {
 		id: 'bmmr',
 		label: 'Buy MORE Magic Resistance',
 		images,
+		settings: {
+			gameplay: {...DEFAULT_GAME_SETTINGS.gameplay, playtime: -1},
+			interface: {...DEFAULT_GAME_SETTINGS.interface},
+			feedback: {...DEFAULT_GAME_SETTINGS.feedback},
+			confetti: {...DEFAULT_GAME_SETTINGS.confetti, style: 'runes', size: 36, count: 7},
+			physics: {
+				speed: 4,
+				lift: 6,
+				gravity: 3,
+				airResistance: 5,
+				fadeSeconds: 2.4,
+			},
+		},
 		theme: {
 			backgroundColor: '#141418',
 			accentColor: '#991b1b',
@@ -84,19 +97,6 @@ export function createBmmrPreset(images: string[]): GamePreset {
 					perk: 'No actual fap for you.',
 				},
 			],
-		},
-		settings: {
-			gameplay: {...DEFAULT_GAME_SETTINGS.gameplay, playtime: -1},
-			interface: {...DEFAULT_GAME_SETTINGS.interface},
-			feedback: {...DEFAULT_GAME_SETTINGS.feedback},
-			confetti: {...DEFAULT_GAME_SETTINGS.confetti, size: 32, count: 7},
-			physics: {
-				speed: 4,
-				lift: 6,
-				gravity: 3,
-				airResistance: 5,
-				fadeSeconds: 2.4,
-			},
 		},
 	}
 }

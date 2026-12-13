@@ -94,4 +94,26 @@ describe('App integration', () => {
 
 		wrapper.unmount()
 	})
+
+	it('applies custom dark-mode button CSS variables from the active preset theme', async () => {
+		const {activePreset} = useGameSettings()
+		const originalTheme = {...activePreset.value.theme}
+
+		activePreset.value.theme = {
+			backgroundColor: '#141418',
+			accentColor: '#991b1b',
+			buttonBackgroundColor: '#7f1d1d',
+			buttonTextColor: '#fef2f2',
+		}
+
+		const wrapper = mount(App)
+		const styleAttribute = wrapper.find('.app').attributes('style') || ''
+
+		expect(styleAttribute).toContain('--bg-color: #141418')
+		expect(styleAttribute).toContain('--btn-bg-color: #7f1d1d')
+		expect(styleAttribute).toContain('--btn-text-color: #fef2f2')
+
+		activePreset.value.theme = originalTheme
+		wrapper.unmount()
+	})
 })

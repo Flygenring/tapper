@@ -32,6 +32,7 @@ export const DEFAULT_GAME_SETTINGS: GameSettings = {
 		haptics: true,
 	},
 	confetti: {
+		style: 'images',
 		size: DEFAULT_CONFETTI_CONFIGURATION.size,
 		count: DEFAULT_CONFETTI_CONFIGURATION.count,
 		particleCap: true,

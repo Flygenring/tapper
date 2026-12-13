@@ -1,3 +1,5 @@
+import type {ConfettiStyle} from './physics'
+
 export type GameState = 'start' | 'countdown' | 'playing' | 'finished'
 
 export interface GameplaySettings {
@@ -20,6 +22,7 @@ export interface FeedbackSettings {
 }
 
 export interface ConfettiSettings {
+	style: ConfettiStyle
 	size: number
 	count: number
 	particleCap: boolean

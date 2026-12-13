@@ -1,4 +1,7 @@
+export type ConfettiStyle = 'images' | 'shapes' | 'runes' | 'none'
+
 export interface ConfettiConfiguration {
+	style: ConfettiStyle
 	size: number
 	count: number
 	maxParticles: number
@@ -22,5 +25,8 @@ export interface ConfettiParticle {
 	scale: number
 	opacity: number
 	fadeRate: number
-	image: HTMLImageElement
+	style: ConfettiStyle
+	shapeIndex: number
+	color: string
+	image: HTMLImageElement | null
 }

@@ -2,6 +2,7 @@ import type {PhysicsSettings} from '../types/game'
 import type {ConfettiConfiguration} from '../types/physics'
 
 export const DEFAULT_CONFETTI_CONFIGURATION: ConfettiConfiguration = {
+	style: 'images',
 	size: 84,
 	count: 5,
 	maxParticles: 200,
