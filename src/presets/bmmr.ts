@@ -1,4 +1,5 @@
 import {DEFAULT_GAME_SETTINGS} from '../constants/game'
+import {getConfettiFeelPhysics} from '../constants/physics'
 import type {GamePreset} from '../types/preset'
 
 export function createBmmrPreset(images: string[]): GamePreset {
@@ -8,16 +9,10 @@ export function createBmmrPreset(images: string[]): GamePreset {
 		images,
 		settings: {
 			gameplay: {...DEFAULT_GAME_SETTINGS.gameplay, playtime: -1},
-			interface: {...DEFAULT_GAME_SETTINGS.interface},
+			interface: {...DEFAULT_GAME_SETTINGS.interface, screenWideTap: false},
 			feedback: {...DEFAULT_GAME_SETTINGS.feedback},
 			confetti: {...DEFAULT_GAME_SETTINGS.confetti, style: 'runes', size: 36, count: 7},
-			physics: {
-				speed: 4,
-				lift: 6,
-				gravity: 3,
-				airResistance: 5,
-				fadeSeconds: 2.4,
-			},
+			physics: getConfettiFeelPhysics('bouncy'),
 		},
 		theme: {
 			backgroundColor: '#141418',

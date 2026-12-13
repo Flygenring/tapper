@@ -17,6 +17,13 @@ export const DEFAULT_CONFETTI_CONFIGURATION: ConfettiConfiguration = {
 export const SPARKLINE_BUCKET_MILLISECONDS = 500
 export const PROGRESS_RING_RADIUS = 124
 
+export function getConfettiFeelPhysics(
+	feelId: Exclude<ConfettiFeelId, 'custom'>
+): PhysicsSettings {
+	const profile = CONFETTI_FEEL_PROFILES.find((entry) => entry.id === feelId)
+	return {...(profile ?? CONFETTI_FEEL_PROFILES[1]).physics}
+}
+
 export type ConfettiFeelId = 'gentle' | 'standard' | 'bouncy' | 'floaty' | 'custom'
 
 export interface ConfettiFeelProfile {
