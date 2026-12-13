@@ -2,6 +2,7 @@
 import {computed} from 'vue'
 import {useGameSettings} from '../../composables/useGameSettings'
 import {DURATION_CHOICES} from '../../constants/game'
+import {CONFETTI_FEEL_PROFILES, type ConfettiFeelId} from '../../constants/physics'
 import PillSwitcher from '../primitives/PillSwitcher.vue'
 import ToggleSwitch from '../primitives/ToggleSwitch.vue'
 
@@ -19,6 +20,31 @@ const durationOptions = DURATION_CHOICES.map((choice) => ({
 	value: choice,
 	label: choice > 0 ? `${choice}s` : 'Unlimited',
 }))
+
+const confettiFeelOptions = CONFETTI_FEEL_PROFILES.map((profile) => ({
+	value: profile.id,
+	label: profile.label,
+}))
+
+const activeConfettiFeel = computed<ConfettiFeelId>(() => {
+	const current = settings.physics
+	const matched = CONFETTI_FEEL_PROFILES.find(
+		(profile) =>
+			profile.physics.speed === current.speed &&
+			profile.physics.lift === current.lift &&
+			profile.physics.gravity === current.gravity &&
+			profile.physics.airResistance === current.airResistance &&
+			profile.physics.fadeSeconds === current.fadeSeconds
+	)
+	return matched ? matched.id : 'custom'
+})
+
+function applyConfettiFeel(value: string | number) {
+	const matched = CONFETTI_FEEL_PROFILES.find((profile) => profile.id === String(value))
+	if(matched) {
+		Object.assign(settings.physics, matched.physics)
+	}
+}
 
 const countdownDescription = computed(() =>
 	settings.gameplay.playtime > 0
@@ -91,6 +117,13 @@ const countdownDescription = computed(() =>
 					/>
 
 					<div class="settings-group-label">Feedback & Confetti</div>
+					<PillSwitcher
+						:model-value="activeConfettiFeel"
+						:options="confettiFeelOptions"
+						description="Choose how confetti bursts and drifts across the screen"
+						title="Confetti Feel"
+						@update:model-value="applyConfettiFeel"
+					/>
 					<ToggleSwitch
 						v-model="settings.feedback.soundEffects"
 						description="Pitch-rising Web Audio pops and record fanfare"

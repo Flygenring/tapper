@@ -38,10 +38,10 @@ export const DEFAULT_GAME_SETTINGS: GameSettings = {
 		celebrationFountainCount: DEFAULT_CONFETTI_CONFIGURATION.celebrationFountainCount,
 	},
 	physics: {
-		launchSpeed: DEFAULT_CONFETTI_CONFIGURATION.launchSpeed,
-		upwardLift: DEFAULT_CONFETTI_CONFIGURATION.upwardLift,
-		gravity: DEFAULT_CONFETTI_CONFIGURATION.gravity,
-		drag: DEFAULT_CONFETTI_CONFIGURATION.drag,
-		fadeRate: DEFAULT_CONFETTI_CONFIGURATION.fadeRate,
+		speed: 5,
+		lift: 5,
+		gravity: 4,
+		airResistance: 3,
+		fadeSeconds: 2.0,
 	},
 }

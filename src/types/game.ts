@@ -27,11 +27,11 @@ export interface ConfettiSettings {
 }
 
 export interface PhysicsSettings {
-	launchSpeed: number
-	upwardLift: number
-	gravity: number
-	drag: number
-	fadeRate: number
+	speed: number          // 1 to 10 scale
+	lift: number           // 1 to 10 scale
+	gravity: number        // 1 to 10 scale
+	airResistance: number  // 1 to 10 scale (higher = thicker air)
+	fadeSeconds: number    // Duration in seconds until fully transparent
 }
 
 export interface GameSettings {

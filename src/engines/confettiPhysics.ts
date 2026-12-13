@@ -1,7 +1,9 @@
+import type {ConfettiSettings, PhysicsSettings} from '../types/game'
 import type {ConfettiConfiguration, ConfettiParticle} from '../types/physics'
 
 const TARGET_FRAME_MILLISECONDS = 1000 / 60
 const MAXIMUM_DELTA_MILLISECONDS = 50
+const FRAMES_PER_SECOND_BASELINE = 60
 
 export function preloadImageSources(sources: string[]): Promise<HTMLImageElement[]> {
 	const loaders = sources.map(
@@ -17,6 +19,16 @@ export function preloadImageSources(sources: string[]): Promise<HTMLImageElement
 	return Promise.all(loaders).then((results) =>
 		results.filter((image): image is HTMLImageElement => image !== null)
 	)
+}
+
+function clamp(value: number, minimum: number, maximum: number): number {
+	return Math.min(maximum, Math.max(minimum, value))
+}
+
+function mapScale(scaleValue: number, minimumOutput: number, maximumOutput: number): number {
+	const clamped = clamp(scaleValue, 1, 10)
+	const ratio = (clamped - 1) / 9
+	return minimumOutput + ratio * (maximumOutput - minimumOutput)
 }
 
 export function spawnBurstParticles(
@@ -148,5 +160,25 @@ export function spawnCelebrationFountain(
 				image: loadedImages[Math.floor(Math.random() * loadedImages.length)],
 			})
 		}
+	}
+}
+
+export function resolveConfettiConfiguration(
+	confetti: ConfettiSettings,
+	physics: PhysicsSettings,
+	defaultMaxParticles: number
+): ConfettiConfiguration {
+	const safeFadeSeconds = clamp(physics.fadeSeconds, 0.3, 10)
+
+	return {
+		size: clamp(confetti.size, 16, 256),
+		count: clamp(Math.round(confetti.count), 1, 50),
+		maxParticles: confetti.particleCap ? defaultMaxParticles : 0,
+		celebrationFountainCount: clamp(Math.round(confetti.celebrationFountainCount), 0, 150),
+		launchSpeed: mapScale(physics.speed, 3.0, 13.5),
+		upwardLift: mapScale(physics.lift, 0.0, 5.5),
+		gravity: mapScale(physics.gravity, 0.04, 0.4),
+		drag: mapScale(physics.airResistance, 0.995, 0.94),
+		fadeRate: 1 / (safeFadeSeconds * FRAMES_PER_SECOND_BASELINE),
 	}
 }

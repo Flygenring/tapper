@@ -2,7 +2,7 @@
 import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
 import {useGameSettings} from '../../composables/useGameSettings'
 import {DEFAULT_CONFETTI_CONFIGURATION} from '../../constants/physics'
-import {preloadImageSources, spawnBurstParticles, spawnCelebrationFountain, stepAndRenderParticles} from '../../engines/confettiPhysics'
+import {preloadImageSources, resolveConfettiConfiguration, spawnBurstParticles, spawnCelebrationFountain, stepAndRenderParticles} from '../../engines/confettiPhysics'
 import type {ConfettiConfiguration, ConfettiParticle} from '../../types/physics'
 
 const props = defineProps<{
@@ -17,17 +17,13 @@ let loadedImages: HTMLImageElement[] = []
 let animationFrameId: number | null = null
 let lastFrameTimestamp: number | null = null
 
-const configuration = computed<ConfettiConfiguration>(() => ({
-	size: settings.confetti.size,
-	count: settings.confetti.count,
-	maxParticles: settings.confetti.particleCap ? DEFAULT_CONFETTI_CONFIGURATION.maxParticles : 0,
-	celebrationFountainCount: settings.confetti.celebrationFountainCount,
-	launchSpeed: settings.physics.launchSpeed,
-	upwardLift: settings.physics.upwardLift,
-	gravity: settings.physics.gravity,
-	drag: settings.physics.drag,
-	fadeRate: settings.physics.fadeRate,
-}))
+const configuration = computed<ConfettiConfiguration>(() =>
+	resolveConfettiConfiguration(
+		settings.confetti,
+		settings.physics,
+		DEFAULT_CONFETTI_CONFIGURATION.maxParticles
+	)
+)
 
 function resizeCanvas() {
 	const canvas = canvasRef.value
