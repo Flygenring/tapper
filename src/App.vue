@@ -47,6 +47,8 @@ watch(isSettingsOpen, (open) => {
 const themeVariables = computed(() => ({
 	'--bg-color': activePreset.value.theme.backgroundColor,
 	'--accent-color': activePreset.value.theme.accentColor,
+	'--btn-bg-color': activePreset.value.theme.buttonBackgroundColor ?? '#ffffff',
+	'--btn-text-color': activePreset.value.theme.buttonTextColor ?? activePreset.value.theme.accentColor,
 }))
 
 function handleStartRound() {
@@ -216,8 +218,9 @@ main.screen-wide-active {
 	cursor: pointer;
 	-webkit-tap-highlight-color: transparent;
 	touch-action: manipulation;
-	color: var(--accent-color, #009de0);
-	background: rgb(255, 255, 255);
+	color: var(--btn-text-color, var(--accent-color, #009de0));
+	background: var(--btn-bg-color, rgb(255, 255, 255));
+	border: 1px solid rgba(255, 255, 255, 0.14);
 	border-radius: 999px;
 	padding: 16px 44px;
 	font-size: 18px;

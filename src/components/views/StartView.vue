@@ -27,6 +27,7 @@ const emit = defineEmits<{
 	</div>
 </template>
 
+<!--suppress CssUnresolvedCustomProperty -->
 <style scoped>
 .screen {
 	flex-direction: column;
@@ -49,8 +50,9 @@ const emit = defineEmits<{
 	cursor: pointer;
 	-webkit-tap-highlight-color: transparent;
 	touch-action: manipulation;
-	color: var(--accent-color, #009de0);
-	background: rgb(255, 255, 255);
+	color: var(--btn-text-color, var(--accent-color, #009de0));
+	background: var(--btn-bg-color, rgb(255, 255, 255));
+	border: 1px solid rgba(255, 255, 255, 0.14);
 	border-radius: 999px;
 	padding: 16px 44px;
 	font-size: 18px;

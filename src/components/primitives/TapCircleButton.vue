@@ -57,8 +57,9 @@ defineExpose({
 	user-select: none;
 	-webkit-user-select: none;
 	-webkit-touch-callout: none;
-	color: var(--accent-color, #009de0);
-	background: rgb(255, 255, 255);
+	color: var(--btn-text-color, var(--accent-color, #009de0));
+	background: var(--btn-bg-color, rgb(255, 255, 255));
+	border: 2px solid rgba(255, 255, 255, 0.14);
 	border-radius: 50%;
 	width: 210px;
 	height: 210px;

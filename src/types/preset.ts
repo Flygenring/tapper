@@ -27,7 +27,10 @@ export interface PresetTexts {
 export interface PresetTheme {
 	backgroundColor: string
 	accentColor: string
+	buttonBackgroundColor?: string
+	buttonTextColor?: string
 }
+
 
 export interface GamePreset {
 	id: string
